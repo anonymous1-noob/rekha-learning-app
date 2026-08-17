@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../engine/geometry.dart';
 import '../engine/trace_scorer.dart';
 import '../models/content.dart';
+import '../models/progress.dart';
 import '../theme.dart';
 
 /// The tracing surface. Everything here follows §5 of the spec:
@@ -27,7 +28,9 @@ class TraceCanvas extends StatefulWidget {
   final Activity activity;
   final TraceBand band;
   final bool leftHanded;
-  final void Function(TraceScore score) onFinished;
+  /// Reported the same way every engine reports (§7), so the lesson
+  /// runner never has to know which one ran.
+  final void Function(ActivityOutcome outcome) onFinished;
 
   /// Bumped by the "Show me" button to replay the demonstration. A signal
   /// rather than a GlobalKey, because the canvas is intentionally rebuilt
@@ -216,7 +219,9 @@ class TraceCanvasState extends State<TraceCanvas>
     // this window would otherwise leave the callback dangling on a dead tree.
     _settle?.cancel();
     _settle = Timer(const Duration(milliseconds: 420), () {
-      if (mounted) widget.onFinished(score);
+      if (mounted) {
+        widget.onFinished(ActivityOutcome.traced(score, widget.band));
+      }
     });
   }
 

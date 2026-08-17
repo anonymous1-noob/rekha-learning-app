@@ -75,9 +75,10 @@ void main() {
       await state.resetProgress();
       final curriculum = await Curriculum.load(kContentPacks);
 
-      expect(curriculum.packs.length, 4, reason: 'every chapter loaded');
-      expect(curriculum.lessons.length, 66,
-          reason: '20 lines, 26 letters, 10 digits, 10 counting');
+      expect(curriculum.packs.length, 6, reason: 'every chapter loaded');
+      expect(curriculum.lessons.length, 81,
+          reason: '20 lines, 26 letters, 10 digits, 10 counting, '
+              '5 words, 10 sums');
 
       final voice = SilentVoice();
     await tester.pumpWidget(
@@ -234,6 +235,58 @@ void main() {
       await tester.tap(find.text('Back to the map'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
+
+      await state.resetProgress();
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
+
+  testWidgets(
+    'on device: a maths lesson plays through the quiz engines',
+    timeout: const Timeout(Duration(minutes: 3)),
+    (tester) async {
+      final state = await AppState.load();
+      await state.resetProgress();
+      final curriculum = await Curriculum.load(kContentPacks);
+
+      // "First Sums" is the last chapter; unlock it the way the app does.
+      final maths = curriculum.lessons.firstWhere((l) => l.id == 'm04');
+      final index = curriculum.ids.indexOf('m04');
+      for (final l in curriculum.lessons.take(index)) {
+        await state.awardLesson(l.id, 3);
+      }
+
+      final voice = SilentVoice();
+      await tester.pumpWidget(
+          RekhaApp(state: state, curriculum: curriculum, voice: voice));
+      await tester.pump(const Duration(milliseconds: 300));
+      await reachMap(tester, '🐦');
+
+      expect(maths.title, 'Adding One');
+      expect(find.text(maths.title), findsOneWidget);
+      await tester.tap(find.text(maths.icon).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Sums are numeric entry: a keypad, never a keyboard (§13).
+      expect(find.byType(TextField), findsNothing);
+
+      for (final activity in maths.activities) {
+        final body = activity.body as NumericEntryBody;
+        for (final ch in body.answer.toString().split('')) {
+          await tester.tap(find.widgetWithText(GestureDetector, ch).last);
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+
+      expect(find.text('You did it!'), findsOneWidget);
+      expect(state.starsFor(maths.id), 3);
+      expect(state.log.length, maths.activities.length);
+      expect(state.log.every((e) => e.correct), isTrue);
+      // A tap has no geometry, and the log must not invent any.
+      expect(state.log.every((e) => !e.isTrace), isTrue);
+      expect(state.masteryFor('maths.add.plus1'), greaterThan(0.15));
 
       await state.resetProgress();
       await tester.pump(const Duration(seconds: 2));

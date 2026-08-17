@@ -1,18 +1,24 @@
-# Rekha — Phase 0
+# Rekha — Phase 0, and the start of Phase 1
 
-The tracing engine and the first four chapters of Band A, built against the
-design doc (`../rekha.html`). Section references in the code point back to it.
+Built against the design doc (`../rekha.html`); section references in the code
+point back to it.
 
-**Scope is deliberately Phase 0 from the roadmap (§16):** tracing engine,
-66 lessons across four chapters, star rewards, no backend. Exams, leaderboards,
-the real parent dashboard, and Bands B–D are later phases and are *not* here.
+**Phase 0 is complete except its gate**, which needs ten children aged 3–5 and
+cannot be closed by a test. **Phase 1 is partly built**: three of the ten
+engines (§7), Class 1 English and Maths, and the real parent dashboard. Auth,
+the backend and the rest of Nursery→Class 2 are not here. Exams, leaderboards
+and Bands B–D belong to Phases 2–4.
 
 ```
-Lines and Shapes   20 lessons   nursery   nursery_en_in.json
-Big Letters A–Z    26 lessons   lkg       alphabet_en_in.json
-Numbers 0–9        10 lessons   lkg       numbers_digits_en_in.json
-Counting to 100    10 lessons   ukg       numbers_counting_en_in.json
+Lines and Shapes   20 lessons   nursery   trace          nursery_en_in.json
+Big Letters A–Z    26 lessons   lkg       trace          alphabet_en_in.json
+Numbers 0–9        10 lessons   lkg       trace          numbers_digits_en_in.json
+Counting to 100    10 lessons   ukg       trace          numbers_counting_en_in.json
+First Words         5 lessons   class1    tapSelect      words_class1_en_in.json
+First Sums         10 lessons   class1    numericEntry   maths_class1_en_in.json
 ```
+
+81 lessons, 286 activities, 371 spoken clips.
 
 The gate this build exists to test, quoting the doc:
 
@@ -22,7 +28,7 @@ The gate this build exists to test, quoting the doc:
 
 ```sh
 flutter pub get
-flutter test          # 29 unit + widget tests
+flutter test          # 44 unit + widget tests
 flutter run           # iOS or Android; landscape, tablet preferred
 
 # The same journey, on a real device or simulator:
@@ -102,7 +108,25 @@ driven by an always-on pulse animation. Paths are now cached on the immutable
 `Stroke`, and the assisted ink is accumulated incrementally as the child draws.
 That matters directly for the low-end Android risk in §17.
 
-`integration_test/app_test.dart` — 5 tests running the same journeys on the
+`test/engines_test.dart` — 7 tests over the two engines Phase 1 adds. What
+they protect is not that a quiz can add up, but that both keep the tracing
+engine's promise: **no failure state**. A wrong tap dims that choice and says
+the question again; a wrong sum clears itself; neither ends the activity,
+scores a zero, or shows an X. Finishing always earns a star (§10). One test
+asserts there is no `TextField` or `EditableText` anywhere in numeric entry —
+a keypad, never a keyboard (§13).
+
+`test/parent_report_test.dart` — 8 tests over the dashboard's arithmetic.
+These are the numbers a parent judges the app by, computed from the same log
+the adaptive engine acts on, so they are derived and checkable rather than
+eyeballed. They pin down the decisions that are easy to get quietly wrong:
+an empty log reports *unknown* accuracy rather than 0% (a lie about the
+child), a streak that ran up to yesterday still counts (children miss a day),
+time-on-task ignores the three hours the tablet spent face-down at dinner,
+one lone tap counts as no time at all, and a skill the child has never met is
+not a weakness.
+
+`integration_test/app_test.dart` — 6 tests running the same journeys on the
 device, including a letter lesson and a five-activity counting lesson at their
 own bands, and one that plays a real bundled clip through the real player. The
 journey tests run silent so they stay deterministic, which means none of them
@@ -288,15 +312,29 @@ lesson unlocks the first letter. Each pack carries its own difficulty band, and
 a lesson may override it, so tolerance can tighten across the journey without
 splitting the content.
 
-## Not implemented (later phases)
+## Phase 1: what is here and what is not
 
-Exams and promotion (§8), leaderboards (§11), the real parent dashboard and
-teacher mode (§12), backend and sync (§13), the other nine engines (§7),
-Bands B–D (§3), lowercase letters and numerals, spoken audio prompts, and
-localisation beyond `en-IN`.
+**Here.** Three engines instead of one — tracing, tap-select and numeric entry
+(§7) — which is what makes "English and Maths" possible at all, since you
+cannot teach addition by tracing it. Class 1 English and Maths content on top
+of them. The real parent dashboard: chapter progress, accuracy, practice
+days, streak, time on task, and strengths against weaknesses, all derived from
+the append-only attempt log. Every activity, whichever engine ran it, reports
+one `ActivityOutcome`, so the mastery model and the reward never learn about
+engines.
 
-The grown-up screen behind the parental gate is a stand-in: it reads the same
-on-device mastery estimates the adaptive engine uses, so the two can't drift.
+**Not here, and not pretendable.** Auth and the backend (§13) need
+infrastructure decisions and a DPDP/COPPA review that are not engineering
+calls. The rest of Nursery→Class 2 is a curriculum-lead job at volume — §17
+names content as "the single most likely cause of failure", and the generators
+in `tool/` are the mitigation, not a substitute for the person. The other
+seven engines, teacher mode, and localisation beyond `en-IN` remain open.
+
+## Not implemented (Phases 2–4)
+
+Exams and promotion (§8), leaderboards (§11), sync, Bands B–D (§3), the
+diagram and simulation engines, and Elo item difficulty (§9) — there is still
+no item pool large enough for the ratings to converge.
 
 ## Known gaps worth knowing about
 

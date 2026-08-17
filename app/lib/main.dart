@@ -16,6 +16,8 @@ const kContentPacks = [
   'assets/content/alphabet_en_in.json',
   'assets/content/numbers_digits_en_in.json',
   'assets/content/numbers_counting_en_in.json',
+  'assets/content/words_class1_en_in.json',
+  'assets/content/maths_class1_en_in.json',
 ];
 
 Future<void> main() async {

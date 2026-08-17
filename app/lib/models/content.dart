@@ -122,11 +122,76 @@ class Lesson {
       );
 }
 
+/// What the child actually *does* in an activity (§7).
+///
+/// Tracing is one engine of ten. Phase 1 needs more than one before "English
+/// and Maths" means anything: you cannot teach addition by tracing it. The set
+/// is deliberately closed — every engine is a known quantity that content can
+/// be authored against, rather than each lesson inventing its own interaction.
+sealed class ActivityBody {
+  const ActivityBody();
+
+  /// Older packs have no `type` and are all tracing, so the default keeps
+  /// them loading unchanged. Content is versioned data; it must not need
+  /// rewriting every time the app learns a new trick.
+  static ActivityBody fromJson(Map<String, dynamic> j) =>
+      switch (j['type'] as String? ?? 'trace') {
+        'tapSelect' => TapSelectBody.fromJson(j),
+        'numericEntry' => NumericEntryBody.fromJson(j),
+        _ => TraceBody.fromJson(j),
+      };
+}
+
+class TraceBody extends ActivityBody {
+  const TraceBody(this.strokes);
+
+  final List<Stroke> strokes;
+
+  factory TraceBody.fromJson(Map<String, dynamic> j) => TraceBody([
+        for (final d in j['strokes'] as List) Stroke.parse(d as String),
+      ]);
+}
+
+/// Pick one of a few things. The choices are short — a numeral, a word, a
+/// picture — never a sentence, because the child cannot read one.
+class TapSelectBody extends ActivityBody {
+  const TapSelectBody({required this.choices, required this.answer, this.stem});
+
+  final List<String> choices;
+  final int answer;
+
+  /// What the question is *about*, shown above the choices — five apples to
+  /// count, a letter to match. Pictures, not prose: the child cannot read a
+  /// question, only see one.
+  final String? stem;
+
+  factory TapSelectBody.fromJson(Map<String, dynamic> j) => TapSelectBody(
+        choices: [for (final c in j['choices'] as List) c as String],
+        answer: j['answer'] as int,
+        stem: j['stem'] as String?,
+      );
+}
+
+/// Build a number from digits. Written as a sum the child reads as a picture
+/// — "3 + 2" — with the answer entered a digit at a time.
+class NumericEntryBody extends ActivityBody {
+  const NumericEntryBody({required this.question, required this.answer});
+
+  final String question;
+  final int answer;
+
+  factory NumericEntryBody.fromJson(Map<String, dynamic> j) =>
+      NumericEntryBody(
+        question: j['question'] as String,
+        answer: j['answer'] as int,
+      );
+}
+
 class Activity {
   Activity({
     required this.id,
     required this.prompt,
-    required this.strokes,
+    required this.body,
   });
 
   final String id;
@@ -134,13 +199,16 @@ class Activity {
   /// Spoken aloud, never required to be read (§2 — the first sixty seconds
   /// require no reading).
   final String prompt;
-  final List<Stroke> strokes;
+
+  final ActivityBody body;
+
+  /// Convenience for the tracing engine, which is still most of the content.
+  List<Stroke> get strokes =>
+      body is TraceBody ? (body as TraceBody).strokes : const [];
 
   factory Activity.fromJson(Map<String, dynamic> j) => Activity(
         id: j['id'] as String,
         prompt: j['prompt'] as String,
-        strokes: [
-          for (final d in j['strokes'] as List) Stroke.parse(d as String),
-        ],
+        body: ActivityBody.fromJson(j),
       );
 }

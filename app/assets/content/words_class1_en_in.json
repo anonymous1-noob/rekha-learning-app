@@ -1,0 +1,289 @@
+{
+ "id": "words.class1.en-IN",
+ "title": "First Words",
+ "version": 1,
+ "locale": "en-IN",
+ "band": "class1",
+ "lessons": [
+  {
+   "id": "w01",
+   "title": "Starts With A to D",
+   "skill": "english.phonics.initial.a",
+   "icon": "🍎",
+   "activities": [
+    {
+     "id": "w01a",
+     "type": "tapSelect",
+     "prompt": "Apple. Which letter does apple start with?",
+     "stem": "🍎",
+     "choices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "w01b",
+     "type": "tapSelect",
+     "prompt": "Ball. Which letter does ball start with?",
+     "stem": "⚽",
+     "choices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "w01c",
+     "type": "tapSelect",
+     "prompt": "Cat. Which letter does cat start with?",
+     "stem": "🐱",
+     "choices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w01d",
+     "type": "tapSelect",
+     "prompt": "Drum. Which letter does drum start with?",
+     "stem": "🥁",
+     "choices": [
+      "A",
+      "B",
+      "D"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "w02",
+   "title": "Starts With E to H",
+   "skill": "english.phonics.initial.e",
+   "icon": "🥚",
+   "activities": [
+    {
+     "id": "w02a",
+     "type": "tapSelect",
+     "prompt": "Egg. Which letter does egg start with?",
+     "stem": "🥚",
+     "choices": [
+      "A",
+      "B",
+      "E"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w02b",
+     "type": "tapSelect",
+     "prompt": "Fish. Which letter does fish start with?",
+     "stem": "🐟",
+     "choices": [
+      "A",
+      "B",
+      "F"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w02c",
+     "type": "tapSelect",
+     "prompt": "Goat. Which letter does goat start with?",
+     "stem": "🐐",
+     "choices": [
+      "A",
+      "B",
+      "G"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w02d",
+     "type": "tapSelect",
+     "prompt": "Hat. Which letter does hat start with?",
+     "stem": "👒",
+     "choices": [
+      "A",
+      "B",
+      "H"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "w03",
+   "title": "Starts With K to N",
+   "skill": "english.phonics.initial.k",
+   "icon": "🪁",
+   "activities": [
+    {
+     "id": "w03a",
+     "type": "tapSelect",
+     "prompt": "Kite. Which letter does kite start with?",
+     "stem": "🪁",
+     "choices": [
+      "A",
+      "B",
+      "K"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w03b",
+     "type": "tapSelect",
+     "prompt": "Lion. Which letter does lion start with?",
+     "stem": "🦁",
+     "choices": [
+      "A",
+      "B",
+      "L"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w03c",
+     "type": "tapSelect",
+     "prompt": "Moon. Which letter does moon start with?",
+     "stem": "🌙",
+     "choices": [
+      "A",
+      "B",
+      "M"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w03d",
+     "type": "tapSelect",
+     "prompt": "Nose. Which letter does nose start with?",
+     "stem": "👃",
+     "choices": [
+      "A",
+      "B",
+      "N"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "w04",
+   "title": "Starts With O to S",
+   "skill": "english.phonics.initial.o",
+   "icon": "🍊",
+   "activities": [
+    {
+     "id": "w04a",
+     "type": "tapSelect",
+     "prompt": "Orange. Which letter does orange start with?",
+     "stem": "🍊",
+     "choices": [
+      "A",
+      "B",
+      "O"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w04b",
+     "type": "tapSelect",
+     "prompt": "Pen. Which letter does pen start with?",
+     "stem": "🖊️",
+     "choices": [
+      "A",
+      "B",
+      "P"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w04c",
+     "type": "tapSelect",
+     "prompt": "Ring. Which letter does ring start with?",
+     "stem": "💍",
+     "choices": [
+      "A",
+      "B",
+      "R"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w04d",
+     "type": "tapSelect",
+     "prompt": "Sun. Which letter does sun start with?",
+     "stem": "☀️",
+     "choices": [
+      "A",
+      "B",
+      "S"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "w05",
+   "title": "Starts With T to Z",
+   "skill": "english.phonics.initial.t",
+   "icon": "🌳",
+   "activities": [
+    {
+     "id": "w05a",
+     "type": "tapSelect",
+     "prompt": "Tree. Which letter does tree start with?",
+     "stem": "🌳",
+     "choices": [
+      "A",
+      "B",
+      "T"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w05b",
+     "type": "tapSelect",
+     "prompt": "Umbrella. Which letter does umbrella start with?",
+     "stem": "☂️",
+     "choices": [
+      "A",
+      "B",
+      "U"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w05c",
+     "type": "tapSelect",
+     "prompt": "Van. Which letter does van start with?",
+     "stem": "🚐",
+     "choices": [
+      "A",
+      "B",
+      "V"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "w05d",
+     "type": "tapSelect",
+     "prompt": "Zebra. Which letter does zebra start with?",
+     "stem": "🦓",
+     "choices": [
+      "A",
+      "B",
+      "Z"
+     ],
+     "answer": 2
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,514 @@
+{
+ "id": "maths.class1.en-IN",
+ "title": "First Sums",
+ "version": 1,
+ "locale": "en-IN",
+ "band": "class1",
+ "lessons": [
+  {
+   "id": "m01",
+   "title": "Count to Five",
+   "skill": "maths.count.to5",
+   "icon": "🍎",
+   "activities": [
+    {
+     "id": "m01a",
+     "type": "tapSelect",
+     "prompt": "How many apples? Tap the number.",
+     "stem": "🍎🍎",
+     "choices": [
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m01b",
+     "type": "tapSelect",
+     "prompt": "How many apples? Tap the number.",
+     "stem": "🍎🍎🍎",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m01c",
+     "type": "tapSelect",
+     "prompt": "How many apples? Tap the number.",
+     "stem": "🍎🍎🍎🍎",
+     "choices": [
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m01d",
+     "type": "tapSelect",
+     "prompt": "How many apples? Tap the number.",
+     "stem": "🍎🍎🍎🍎🍎",
+     "choices": [
+      "4",
+      "5",
+      "6"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m01e",
+     "type": "tapSelect",
+     "prompt": "How many apples? Tap the number.",
+     "stem": "🍎🍎🍎",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "m02",
+   "title": "Count to Ten",
+   "skill": "maths.count.to10",
+   "icon": "⚽",
+   "activities": [
+    {
+     "id": "m02a",
+     "type": "tapSelect",
+     "prompt": "How many balls? Tap the number.",
+     "stem": "⚽⚽⚽⚽⚽⚽",
+     "choices": [
+      "5",
+      "6",
+      "7"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m02b",
+     "type": "tapSelect",
+     "prompt": "How many balls? Tap the number.",
+     "stem": "⚽⚽⚽⚽⚽⚽⚽",
+     "choices": [
+      "6",
+      "7",
+      "8"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m02c",
+     "type": "tapSelect",
+     "prompt": "How many balls? Tap the number.",
+     "stem": "⚽⚽⚽⚽⚽⚽⚽⚽",
+     "choices": [
+      "7",
+      "8",
+      "9"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m02d",
+     "type": "tapSelect",
+     "prompt": "How many balls? Tap the number.",
+     "stem": "⚽⚽⚽⚽⚽⚽⚽⚽⚽",
+     "choices": [
+      "8",
+      "9",
+      "10"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m02e",
+     "type": "tapSelect",
+     "prompt": "How many balls? Tap the number.",
+     "stem": "⚽⚽⚽⚽⚽⚽⚽⚽⚽⚽",
+     "choices": [
+      "9",
+      "10",
+      "11"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "m03",
+   "title": "Count to Twenty",
+   "skill": "maths.count.to20",
+   "icon": "⭐",
+   "activities": [
+    {
+     "id": "m03a",
+     "type": "tapSelect",
+     "prompt": "How many stars? Tap the number.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "11",
+      "12",
+      "13"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m03b",
+     "type": "tapSelect",
+     "prompt": "How many stars? Tap the number.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "13",
+      "14",
+      "15"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m03c",
+     "type": "tapSelect",
+     "prompt": "How many stars? Tap the number.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "15",
+      "16",
+      "17"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m03d",
+     "type": "tapSelect",
+     "prompt": "How many stars? Tap the number.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "17",
+      "18",
+      "19"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "m03e",
+     "type": "tapSelect",
+     "prompt": "How many stars? Tap the number.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "18",
+      "19",
+      "20"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "m04",
+   "title": "Adding One",
+   "skill": "maths.add.plus1",
+   "icon": "➕",
+   "activities": [
+    {
+     "id": "m04a",
+     "type": "numericEntry",
+     "prompt": "One plus one. What is the answer?",
+     "question": "1 + 1",
+     "answer": 2
+    },
+    {
+     "id": "m04b",
+     "type": "numericEntry",
+     "prompt": "Three plus one. What is the answer?",
+     "question": "3 + 1",
+     "answer": 4
+    },
+    {
+     "id": "m04c",
+     "type": "numericEntry",
+     "prompt": "Five plus one. What is the answer?",
+     "question": "5 + 1",
+     "answer": 6
+    },
+    {
+     "id": "m04d",
+     "type": "numericEntry",
+     "prompt": "Seven plus one. What is the answer?",
+     "question": "7 + 1",
+     "answer": 8
+    },
+    {
+     "id": "m04e",
+     "type": "numericEntry",
+     "prompt": "Nine plus one. What is the answer?",
+     "question": "9 + 1",
+     "answer": 10
+    }
+   ]
+  },
+  {
+   "id": "m05",
+   "title": "Adding to Five",
+   "skill": "maths.add.to5",
+   "icon": "➕",
+   "activities": [
+    {
+     "id": "m05a",
+     "type": "numericEntry",
+     "prompt": "One plus two. What is the answer?",
+     "question": "1 + 2",
+     "answer": 3
+    },
+    {
+     "id": "m05b",
+     "type": "numericEntry",
+     "prompt": "Two plus two. What is the answer?",
+     "question": "2 + 2",
+     "answer": 4
+    },
+    {
+     "id": "m05c",
+     "type": "numericEntry",
+     "prompt": "Two plus three. What is the answer?",
+     "question": "2 + 3",
+     "answer": 5
+    },
+    {
+     "id": "m05d",
+     "type": "numericEntry",
+     "prompt": "Three plus two. What is the answer?",
+     "question": "3 + 2",
+     "answer": 5
+    },
+    {
+     "id": "m05e",
+     "type": "numericEntry",
+     "prompt": "Four plus one. What is the answer?",
+     "question": "4 + 1",
+     "answer": 5
+    }
+   ]
+  },
+  {
+   "id": "m06",
+   "title": "Adding to Ten",
+   "skill": "maths.add.to10",
+   "icon": "➕",
+   "activities": [
+    {
+     "id": "m06a",
+     "type": "numericEntry",
+     "prompt": "Three plus four. What is the answer?",
+     "question": "3 + 4",
+     "answer": 7
+    },
+    {
+     "id": "m06b",
+     "type": "numericEntry",
+     "prompt": "Five plus three. What is the answer?",
+     "question": "5 + 3",
+     "answer": 8
+    },
+    {
+     "id": "m06c",
+     "type": "numericEntry",
+     "prompt": "Four plus six. What is the answer?",
+     "question": "4 + 6",
+     "answer": 10
+    },
+    {
+     "id": "m06d",
+     "type": "numericEntry",
+     "prompt": "Seven plus two. What is the answer?",
+     "question": "7 + 2",
+     "answer": 9
+    },
+    {
+     "id": "m06e",
+     "type": "numericEntry",
+     "prompt": "Five plus five. What is the answer?",
+     "question": "5 + 5",
+     "answer": 10
+    }
+   ]
+  },
+  {
+   "id": "m07",
+   "title": "Taking Away One",
+   "skill": "maths.sub.minus1",
+   "icon": "➖",
+   "activities": [
+    {
+     "id": "m07a",
+     "type": "numericEntry",
+     "prompt": "Three take away one. What is the answer?",
+     "question": "3 - 1",
+     "answer": 2
+    },
+    {
+     "id": "m07b",
+     "type": "numericEntry",
+     "prompt": "Five take away one. What is the answer?",
+     "question": "5 - 1",
+     "answer": 4
+    },
+    {
+     "id": "m07c",
+     "type": "numericEntry",
+     "prompt": "Seven take away one. What is the answer?",
+     "question": "7 - 1",
+     "answer": 6
+    },
+    {
+     "id": "m07d",
+     "type": "numericEntry",
+     "prompt": "Nine take away one. What is the answer?",
+     "question": "9 - 1",
+     "answer": 8
+    },
+    {
+     "id": "m07e",
+     "type": "numericEntry",
+     "prompt": "Ten take away one. What is the answer?",
+     "question": "10 - 1",
+     "answer": 9
+    }
+   ]
+  },
+  {
+   "id": "m08",
+   "title": "Taking Away",
+   "skill": "maths.sub.to10",
+   "icon": "➖",
+   "activities": [
+    {
+     "id": "m08a",
+     "type": "numericEntry",
+     "prompt": "Five take away two. What is the answer?",
+     "question": "5 - 2",
+     "answer": 3
+    },
+    {
+     "id": "m08b",
+     "type": "numericEntry",
+     "prompt": "Seven take away three. What is the answer?",
+     "question": "7 - 3",
+     "answer": 4
+    },
+    {
+     "id": "m08c",
+     "type": "numericEntry",
+     "prompt": "Eight take away four. What is the answer?",
+     "question": "8 - 4",
+     "answer": 4
+    },
+    {
+     "id": "m08d",
+     "type": "numericEntry",
+     "prompt": "Nine take away five. What is the answer?",
+     "question": "9 - 5",
+     "answer": 4
+    },
+    {
+     "id": "m08e",
+     "type": "numericEntry",
+     "prompt": "Ten take away six. What is the answer?",
+     "question": "10 - 6",
+     "answer": 4
+    }
+   ]
+  },
+  {
+   "id": "m09",
+   "title": "Bigger Sums",
+   "skill": "maths.add.to20",
+   "icon": "➕",
+   "activities": [
+    {
+     "id": "m09a",
+     "type": "numericEntry",
+     "prompt": "Eight plus five. What is the answer?",
+     "question": "8 + 5",
+     "answer": 13
+    },
+    {
+     "id": "m09b",
+     "type": "numericEntry",
+     "prompt": "Nine plus seven. What is the answer?",
+     "question": "9 + 7",
+     "answer": 16
+    },
+    {
+     "id": "m09c",
+     "type": "numericEntry",
+     "prompt": "Six plus eight. What is the answer?",
+     "question": "6 + 8",
+     "answer": 14
+    },
+    {
+     "id": "m09d",
+     "type": "numericEntry",
+     "prompt": "Ten plus nine. What is the answer?",
+     "question": "10 + 9",
+     "answer": 19
+    },
+    {
+     "id": "m09e",
+     "type": "numericEntry",
+     "prompt": "Seven plus seven. What is the answer?",
+     "question": "7 + 7",
+     "answer": 14
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "title": "Bigger Take Aways",
+   "skill": "maths.sub.to20",
+   "icon": "➖",
+   "activities": [
+    {
+     "id": "m10a",
+     "type": "numericEntry",
+     "prompt": "Twelve take away four. What is the answer?",
+     "question": "12 - 4",
+     "answer": 8
+    },
+    {
+     "id": "m10b",
+     "type": "numericEntry",
+     "prompt": "Fifteen take away six. What is the answer?",
+     "question": "15 - 6",
+     "answer": 9
+    },
+    {
+     "id": "m10c",
+     "type": "numericEntry",
+     "prompt": "Eighteen take away nine. What is the answer?",
+     "question": "18 - 9",
+     "answer": 9
+    },
+    {
+     "id": "m10d",
+     "type": "numericEntry",
+     "prompt": "Twenty take away seven. What is the answer?",
+     "question": "20 - 7",
+     "answer": 13
+    },
+    {
+     "id": "m10e",
+     "type": "numericEntry",
+     "prompt": "Fourteen take away eight. What is the answer?",
+     "question": "14 - 8",
+     "answer": 6
+    }
+   ]
+  }
+ ]
+}

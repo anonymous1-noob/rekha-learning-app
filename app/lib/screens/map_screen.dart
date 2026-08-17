@@ -75,7 +75,7 @@ class _MapScreenState extends State<MapScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const _TopBar(),
+              _TopBar(curriculum: widget.curriculum),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, c) {
@@ -198,7 +198,9 @@ class _ChapterMarker extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar();
+  const _TopBar({required this.curriculum});
+
+  final Curriculum curriculum;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +249,7 @@ class _TopBar extends StatelessWidget {
             iconSize: 30,
             icon: const Icon(Icons.lock_outline_rounded, color: Hue.inkSoft),
             tooltip: 'Grown-ups',
-            onPressed: () => showParentGate(context),
+            onPressed: () => showParentGate(context, curriculum),
           ),
         ],
       ),

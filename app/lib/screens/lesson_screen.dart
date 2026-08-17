@@ -6,7 +6,9 @@ import '../engine/trace_scorer.dart';
 import '../models/content.dart';
 import '../models/progress.dart';
 import '../theme.dart';
+import '../widgets/numeric_entry_view.dart';
 import '../widgets/reward_sheet.dart';
+import '../widgets/tap_select_view.dart';
 import '../widgets/trace_canvas.dart';
 
 class LessonScreen extends StatefulWidget {
@@ -52,16 +54,15 @@ class _LessonScreenState extends State<LessonScreen> {
   Activity get _activity => widget.lesson.activities[_index];
   TraceBand get _band => TraceBand.byId(widget.lesson.band);
 
-  Future<void> _onFinished(TraceScore score) async {
+  Future<void> _onFinished(ActivityOutcome outcome) async {
     final state = AppScope.of(context);
     await state.recordAttempt(
       lessonId: widget.lesson.id,
       activityId: _activity.id,
       skill: widget.lesson.skill,
-      score: score,
-      band: _band,
+      outcome: outcome,
     );
-    _starsPerActivity.add(score.stars(_band));
+    _starsPerActivity.add(outcome.stars);
 
     if (!mounted) return;
 
@@ -83,6 +84,39 @@ class _LessonScreenState extends State<LessonScreen> {
     await showRewardSheet(context, stars: stars, lesson: widget.lesson);
     if (mounted) Navigator.of(context).pop();
   }
+
+  /// Pick the engine the activity asks for (§7). The lesson runner does not
+  /// care which one it is — every engine reports the same [ActivityOutcome].
+  Widget _engineFor(Activity activity, AppState state) {
+    final key = ValueKey('${widget.lesson.id}.$_index');
+    return switch (activity.body) {
+      TraceBody() => TraceCanvas(
+          key: key,
+          activity: activity,
+          band: _band,
+          leftHanded: state.leftHanded,
+          onFinished: _onFinished,
+          replaySignal: _replay,
+        ),
+      TapSelectBody(:final choices, :final answer) => TapSelectView(
+          key: key,
+          body: TapSelectBody(choices: choices, answer: answer),
+          onFinished: _onFinished,
+          // A wrong tap is not a scolding — it is a reason to say the
+          // question again.
+          onWrong: _speakPrompt,
+        ),
+      NumericEntryBody(:final question, :final answer) => NumericEntryView(
+          key: key,
+          body: NumericEntryBody(question: question, answer: answer),
+          onFinished: _onFinished,
+          onWrong: _speakPrompt,
+        ),
+    };
+  }
+
+  /// Only the tracing engine has a demonstration to replay.
+  bool get _canDemo => _activity.body is TraceBody;
 
   @override
   Widget build(BuildContext context) {
@@ -158,14 +192,7 @@ class _LessonScreenState extends State<LessonScreen> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: TraceCanvas(
-                  key: ValueKey('${widget.lesson.id}.$_index'),
-                  activity: _activity,
-                  band: _band,
-                  leftHanded: state.leftHanded,
-                  onFinished: _onFinished,
-                  replaySignal: _replay,
-                ),
+                child: _engineFor(_activity, state),
               ),
             ),
             Padding(
@@ -173,16 +200,19 @@ class _LessonScreenState extends State<LessonScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  BigButton(
-                    label: 'Show me',
-                    icon: Icons.play_arrow_rounded,
-                    color: Hue.sky,
-                    compact: true,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      _replay.value++;
-                    },
-                  ),
+                  // Only tracing has a demonstration. Showing a dead button
+                  // on a quiz would be a lie about what it does.
+                  if (_canDemo)
+                    BigButton(
+                      label: 'Show me',
+                      icon: Icons.play_arrow_rounded,
+                      color: Hue.sky,
+                      compact: true,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        _replay.value++;
+                      },
+                    ),
                 ],
               ),
             ),

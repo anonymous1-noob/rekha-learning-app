@@ -20,12 +20,14 @@ VOICE = "Rishi"   # en_IN. Aman and Tara are listed but not installed.
 RATE = 150        # words per minute; the 175 default rushes a four-year-old.
 BITRATE = 32000   # mono AAC — speech, not music.
 
-PACKS = [
-    "nursery_en_in.json",
-    "alphabet_en_in.json",
-    "numbers_digits_en_in.json",
-    "numbers_counting_en_in.json",
-]
+def packs_in(content_dir):
+    """Every pack in the directory, not a hand-kept list.
+
+    A second copy of the pack list is a second thing to forget: adding a
+    chapter and silently shipping it unspoken is exactly the failure this
+    script exists to prevent.
+    """
+    return sorted(f for f in os.listdir(content_dir) if f.endswith(".json"))
 
 # Spoken UI, so the child surface never depends on reading.
 UI = {
@@ -60,7 +62,7 @@ def main():
         os.makedirs(os.path.join(audio_dir, sub), exist_ok=True)
 
     jobs = []
-    for pack_name in PACKS:
+    for pack_name in packs_in(content_dir):
         with open(os.path.join(content_dir, pack_name)) as f:
             pack = json.load(f)
         for lesson in pack["lessons"]:

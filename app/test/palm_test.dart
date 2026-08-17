@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rekha/engine/geometry.dart';
 import 'package:rekha/engine/trace_scorer.dart';
 import 'package:rekha/models/content.dart';
+import 'package:rekha/models/progress.dart';
 import 'package:rekha/widgets/trace_canvas.dart';
 
 /// Palm rejection (§5).
@@ -24,16 +25,16 @@ void main() {
   Activity oneStroke() => Activity(
         id: 'test',
         prompt: 'Straight down.',
-        strokes: [Stroke.parse('M500 80 L500 520')],
+        body: TraceBody([Stroke.parse('M500 80 L500 520')]),
       );
 
   /// Mount the canvas at a known size and hand back everything a test needs
   /// to aim real touches at the guide.
-  Future<(List<Offset>, Offset, TraceScore? Function())> mount(
+  Future<(List<Offset>, Offset, ActivityOutcome? Function())> mount(
     WidgetTester tester, {
     TraceBand band = TraceBand.nursery,
   }) async {
-    TraceScore? score;
+    ActivityOutcome? score;
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -136,8 +137,8 @@ void main() {
     final score = scoreOf();
     expect(score, isNotNull,
         reason: 'the palm landing first stopped the child drawing at all');
-    expect(score!.coverage, greaterThan(0.9));
-    expect(score.stars(TraceBand.nursery), 3);
+    expect(score!.trace!.coverage, greaterThan(0.9));
+    expect(score.stars, 3);
   });
 
   testWidgets('a second finger cannot take over from one already tracing',

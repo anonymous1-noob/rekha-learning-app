@@ -54,13 +54,13 @@ void main() {
       () async {
     final curriculum = await Curriculum.load(packs);
 
-    expect(curriculum.packs.length, 4);
-    expect(curriculum.lessons.length, 20 + 26 + 10 + 10);
-    expect(curriculum.chapterStarts.keys, [0, 20, 46, 56]);
+    expect(curriculum.packs.length, 6);
+    expect(curriculum.lessons.length, 20 + 26 + 10 + 10 + 5 + 10);
+    expect(curriculum.chapterStarts.keys, [0, 20, 46, 56, 66, 71]);
     expect(
       [for (final p in curriculum.packs) p.title],
       ['Lines and Shapes', 'Big Letters A–Z', 'Numbers 0–9',
-       'Counting to 100'],
+       'Counting to 100', 'First Words', 'First Sums'],
     );
 
     // Progress is keyed by lesson id, so a collision across packs would make
@@ -101,8 +101,9 @@ void main() {
 
     for (final lesson in curriculum.lessons) {
       for (final activity in lesson.activities) {
-        expect(activity.strokes, isNotEmpty, reason: activity.id);
         expect(activity.prompt.trim(), isNotEmpty, reason: activity.id);
+        if (activity.body is! TraceBody) continue;
+        expect(activity.strokes, isNotEmpty, reason: activity.id);
 
         for (final stroke in activity.strokes) {
           expect(stroke.points.length, greaterThan(8),
@@ -127,6 +128,7 @@ void main() {
     for (final lesson in curriculum.lessons) {
       final band = TraceBand.byId(lesson.band);
       for (final activity in lesson.activities) {
+        if (activity.body is! TraceBody) continue;
         final score = tracePerfectly(activity.strokes, band);
         expect(score.passes(band), isTrue,
             reason: '${activity.id} (${lesson.title}) is not passable');
@@ -213,7 +215,7 @@ void main() {
       const VoiceClip.ui('show_me'),
     ];
 
-    expect(expected.length, 66 + 216 + 4);
+    expect(expected.length, 81 + 286 + 4);
 
     for (final clip in expected) {
       final key = clip.assetKey(locale);

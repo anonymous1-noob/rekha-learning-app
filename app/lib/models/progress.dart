@@ -5,42 +5,79 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/trace_scorer.dart';
 
+/// What an activity reports when the child finishes it.
+///
+/// Every engine produces one of these, so the mastery model, the reward and
+/// the parent dashboard do not have to know which engine ran. Only tracing
+/// carries the geometric detail.
+class ActivityOutcome {
+  const ActivityOutcome({
+    required this.stars,
+    required this.correct,
+    this.trace,
+  });
+
+  /// A quiz answer with no shades of grey: right first time is three stars,
+  /// right after help is one. §10 — finishing always earns something.
+  const ActivityOutcome.answered({required this.correct, required this.stars})
+      : trace = null;
+
+  factory ActivityOutcome.traced(TraceScore score, TraceBand band) =>
+      ActivityOutcome(
+        stars: score.stars(band),
+        correct: score.passes(band),
+        trace: score,
+      );
+
+  final int stars;
+  final bool correct;
+  final TraceScore? trace;
+}
+
 /// An immutable attempt event. Attempts are append-only (§13) — this is what
 /// makes sync a pure append with no conflicts to merge when the backend
-/// arrives in Phase 1. Phase 0 keeps the log locally and never uploads it.
+/// arrives. Phase 0 keeps the log locally and never uploads it.
 class AttemptEvent {
   AttemptEvent({
     required this.lessonId,
     required this.activityId,
     required this.skill,
     required this.at,
-    required this.coverage,
-    required this.meanDevMm,
-    required this.reversals,
-    required this.lifts,
+    required this.correct,
     required this.stars,
+    this.coverage,
+    this.meanDevMm,
+    this.reversals,
+    this.lifts,
   });
 
   final String lessonId;
   final String activityId;
   final String skill;
   final DateTime at;
-  final double coverage;
-  final double meanDevMm;
-  final int reversals;
-  final int lifts;
+  final bool correct;
   final int stars;
+
+  /// Tracing detail. Null for the engines that have no geometry — a tap on
+  /// the right answer has no perpendicular deviation.
+  final double? coverage;
+  final double? meanDevMm;
+  final int? reversals;
+  final int? lifts;
+
+  bool get isTrace => coverage != null;
 
   Map<String, dynamic> toJson() => {
         'lesson': lessonId,
         'activity': activityId,
         'skill': skill,
         'at': at.toIso8601String(),
-        'cov': coverage,
-        'dev': meanDevMm,
-        'rev': reversals,
-        'lift': lifts,
+        'ok': correct,
         'stars': stars,
+        if (coverage != null) 'cov': coverage,
+        if (meanDevMm != null) 'dev': meanDevMm,
+        if (reversals != null) 'rev': reversals,
+        if (lifts != null) 'lift': lifts,
       };
 
   static AttemptEvent fromJson(Map<String, dynamic> j) => AttemptEvent(
@@ -48,11 +85,14 @@ class AttemptEvent {
         activityId: j['activity'] as String,
         skill: j['skill'] as String,
         at: DateTime.parse(j['at'] as String),
-        coverage: (j['cov'] as num).toDouble(),
-        meanDevMm: (j['dev'] as num).toDouble(),
-        reversals: j['rev'] as int,
-        lifts: j['lift'] as int,
+        // Logs written before engines other than tracing existed have no
+        // 'ok'; a recorded attempt back then meant a completed trace.
+        correct: j['ok'] as bool? ?? true,
         stars: j['stars'] as int,
+        coverage: (j['cov'] as num?)?.toDouble(),
+        meanDevMm: (j['dev'] as num?)?.toDouble(),
+        reversals: j['rev'] as int?,
+        lifts: j['lift'] as int?,
       );
 }
 
@@ -170,25 +210,24 @@ class AppState extends ChangeNotifier {
     required String lessonId,
     required String activityId,
     required String skill,
-    required TraceScore score,
-    required TraceBand band,
+    required ActivityOutcome outcome,
   }) async {
-    final stars = score.stars(band);
-
     final m = SkillMastery(skill, pMastery: masteryFor(skill))
-      ..observe(correct: score.passes(band));
+      ..observe(correct: outcome.correct);
     _mastery[skill] = m.pMastery;
 
+    final t = outcome.trace;
     _log.add(AttemptEvent(
       lessonId: lessonId,
       activityId: activityId,
       skill: skill,
       at: DateTime.now(),
-      coverage: score.coverage,
-      meanDevMm: score.meanDeviationMm,
-      reversals: score.reversals,
-      lifts: score.lifts,
-      stars: stars,
+      correct: outcome.correct,
+      stars: outcome.stars,
+      coverage: t?.coverage,
+      meanDevMm: t?.meanDeviationMm,
+      reversals: t?.reversals,
+      lifts: t?.lifts,
     ));
     if (_log.length > 2000) _log = _log.sublist(_log.length - 2000);
 
@@ -197,6 +236,14 @@ class AppState extends ChangeNotifier {
       _kLog,
       jsonEncode([for (final e in _log) e.toJson()]),
     );
+    notifyListeners();
+  }
+
+  /// Append a historical attempt. Tests only: `recordAttempt` always stamps
+  /// "now", which makes questions about streaks and sittings untestable.
+  @visibleForTesting
+  void debugAppend(AttemptEvent e) {
+    _log.add(e);
     notifyListeners();
   }
 
