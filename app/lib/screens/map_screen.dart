@@ -103,7 +103,10 @@ class _MapScreenState extends State<MapScreen> {
                             for (final entry
                                 in widget.curriculum.chapterStarts.entries)
                               Positioned(
-                                left: entry.key * _spacing - 34,
+                                // Nudged left of its first node, but never
+                                // past the Stack's edge — at negative offsets
+                                // the first chapter's label gets clipped.
+                                left: math.max(0.0, entry.key * _spacing - 34),
                                 top: 0,
                                 bottom: 0,
                                 child: _ChapterMarker(
@@ -163,7 +166,7 @@ class _ChapterMarker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
+        const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(

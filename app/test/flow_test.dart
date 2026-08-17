@@ -137,7 +137,31 @@ void main() {
     expect(find.text('Seven'), findsOneWidget);
     expect(find.text('One Hundred'), findsOneWidget);
 
-    // Forty-six nodes is far too long to hand a child at lesson 21 and expect
+    // Every chapter label must sit inside the scrollable canvas. Measured
+    // against the canvas, not the viewport — a chapter far to the right is
+    // legitimately off-screen, but none may start left of the content's own
+    // edge. The first one used to, and rendered as "es and Shapes".
+    final canvas = tester.renderObject<RenderBox>(
+      find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
+    for (final title in const [
+      'Lines and Shapes',
+      'Big Letters A–Z',
+      'Numbers 0–9',
+      'Counting to 100',
+    ]) {
+      final box = tester.renderObject<RenderBox>(find.text(title));
+      final dx = box.localToGlobal(Offset.zero, ancestor: canvas).dx;
+      expect(dx, greaterThanOrEqualTo(0.0),
+          reason: '$title is clipped off the left edge');
+    }
+
+    // Sixty-six nodes is far too long to hand a child at lesson 21 and expect
     // them to find it, so the map scrolls itself to where they actually are.
     final scrollable = tester.widget<Scrollable>(
       find.byType(Scrollable).last,
