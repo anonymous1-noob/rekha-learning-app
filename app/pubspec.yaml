@@ -7,6 +7,7 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
+  audioplayers: ^6.7.1
   flutter:
     sdk: flutter
   shared_preferences: ^2.3.0
@@ -22,3 +23,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/content/
+    # Every spoken line, pre-rendered. Bundled rather than fetched: §2's
+    # promise is that a child who cannot read can still play, and that has to
+    # hold with the radio off.
+    - assets/audio/en-IN/prompt/
+    - assets/audio/en-IN/title/
+    - assets/audio/en-IN/ui/

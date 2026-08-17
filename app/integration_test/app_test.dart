@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:rekha/audio/voice.dart';
 import 'package:rekha/engine/geometry.dart';
 import 'package:rekha/main.dart';
 import 'package:rekha/models/content.dart';
@@ -78,7 +79,9 @@ void main() {
       expect(curriculum.lessons.length, 66,
           reason: '20 lines, 26 letters, 10 digits, 10 counting');
 
-      await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+      final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
       await tester.pump(const Duration(milliseconds: 300));
 
       // The app is landscape-locked (Info.plist + AndroidManifest), so this
@@ -145,7 +148,9 @@ void main() {
         await state.awardLesson(l.id, 3);
       }
 
-      await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+      final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🦁');
 
@@ -195,7 +200,9 @@ void main() {
         await state.awardLesson(l.id, 3);
       }
 
-      await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+      final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🐢');
 
@@ -234,6 +241,36 @@ void main() {
   );
 
   testWidgets(
+    'on device: a bundled prompt really decodes and plays',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      // The journey tests above run silent so they stay fast and
+      // deterministic, which means none of them would notice if the audio
+      // never came out. This one uses the real player against the real
+      // bundle — the only way to tell "spoke the prompt" from "did nothing".
+      final voice = BundledVoice();
+      addTearDown(voice.dispose);
+
+      await voice.speak(const VoiceClip.prompt('n01a'));
+      await tester.pump(const Duration(milliseconds: 900));
+
+      expect(voice.lastError, isNull,
+          reason: 'the bundled clip would not play');
+
+      final duration = await voice.debugPlayer.getDuration();
+      expect(duration, isNotNull, reason: 'the clip decoded to nothing');
+      expect(duration!.inMilliseconds, greaterThan(400),
+          reason: 'the clip is too short to be a spoken sentence');
+
+      // A clip that does not exist must fail quietly, not take the lesson
+      // down with it.
+      await voice.speak(const VoiceClip.prompt('no_such_activity'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(ErrorWidget), findsNothing);
+    },
+  );
+
+  testWidgets(
     'on device: an abandoned trace is never scored as a failure',
     timeout: const Timeout(Duration(minutes: 2)),
     (tester) async {
@@ -241,7 +278,9 @@ void main() {
       await state.resetProgress();
       final curriculum = await Curriculum.load(kContentPacks);
 
-      await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+      final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🐘');
       await tester.tap(find.text('🛝'));

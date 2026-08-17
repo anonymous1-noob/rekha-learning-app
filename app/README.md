@@ -22,7 +22,7 @@ The gate this build exists to test, quoting the doc:
 
 ```sh
 flutter pub get
-flutter test          # 28 unit + widget tests
+flutter test          # 29 unit + widget tests
 flutter run           # iOS or Android; landscape, tablet preferred
 
 # The same journey, on a real device or simulator:
@@ -102,9 +102,12 @@ driven by an always-on pulse animation. Paths are now cached on the immutable
 `Stroke`, and the assisted ink is accumulated incrementally as the child draws.
 That matters directly for the low-end Android risk in §17.
 
-`integration_test/app_test.dart` — 4 tests running the same journeys on the
+`integration_test/app_test.dart` — 5 tests running the same journeys on the
 device, including a letter lesson and a five-activity counting lesson at their
-own bands. The widget tests run in a fake-async zone at a synthetic screen
+own bands, and one that plays a real bundled clip through the real player. The
+journey tests run silent so they stay deterministic, which means none of them
+would notice if no sound ever came out — hence the separate one that checks a
+prompt decodes to a spoken sentence, and that a missing clip fails quietly. The widget tests run in a fake-async zone at a synthetic screen
 size; this layer runs against real `SharedPreferences` on real disk, the real
 asset bundle, the device's true size and pixel ratio, real frame timings and a
 real rasteriser. That is where the remaining class of bugs lives: layout
@@ -143,13 +146,20 @@ lib/
     map_screen.dart    The winding lesson path
     lesson_screen.dart Activity runner
     parent_gate.dart   Arithmetic gate → grown-up screen
+lib/audio/
+  voice.dart           Spoken prompts: clips addressed by content id
 integration_test/
   app_test.dart        The same journeys, executed on a real device
+tool/
+  gen_alphabet.py      Letterforms → content pack (see tool/README.md)
+  gen_numbers.py       Digits and counting → content packs
+  gen_audio.py         Every spoken line → bundled clips
 assets/content/
   nursery_en_in.json   20 lessons, 60 activities — data, not code
   alphabet_en_in.json  26 lessons, 78 activities — uppercase A–Z
   numbers_digits_en_in.json    10 lessons, 30 activities — the digits 0–9
   numbers_counting_en_in.json  10 lessons, 48 activities — every number 10–100
+assets/audio/en-IN/    286 clips — every prompt, title and UI line, spoken
 ```
 
 ## The alphabet chapter
@@ -202,6 +212,32 @@ of glyph height and shrinks the glyphs until it fits the design space, so
 
 Lowercase a–z is the obvious next pack; it drops in as another JSON file plus
 one line in `main.dart`.
+
+## Audio
+
+Every prompt is spoken. A three-year-old cannot read "Slant down, slant down,
+then across", so an unspoken prompt is not an instruction — it is decoration.
+This is the difference between the Phase 0 gate being testable and not:
+
+> Ten children aged 3–5 complete a lesson **unassisted**, on a real device.
+
+286 clips ship with the app — 216 activity prompts, 66 lesson titles, 4 UI
+lines — at 4.3 MB. Pre-rendered rather than synthesised at runtime, because the
+app is offline-first, the voice must not change between devices or OS versions,
+and a child should never wait to be told what to do.
+
+Clips are addressed by *content id*, not file path (`VoiceClip.prompt('a01a')`
+→ `assets/audio/en-IN/prompt/a01a.m4a`). Swapping the stand-in text-to-speech
+for recorded human voice-over means replacing files; nothing above `Voice`
+changes. `SilentVoice` records what would have been said, which is how the
+widget tests assert the prompt is spoken without playing anything.
+
+A missing clip is caught by `flutter test`, not by a child: the content test
+loads every expected clip from the bundle and fails if one is absent or too
+small to be a sentence. Silence and a broken app are indistinguishable to a
+pre-literate user, so it cannot be allowed to be a silent failure. At runtime,
+a clip that will not play is swallowed rather than thrown — a lesson must not
+die mid-letter over audio.
 
 ## What is actually implemented from the spec
 
@@ -264,8 +300,9 @@ on-device mastery estimates the adaptive engine uses, so the two can't drift.
 
 ## Known gaps worth knowing about
 
-- Prompts render as text. In production every prompt is pre-rendered audio —
-  Nursery children can't read, which is the whole premise of §2.
+- The voice is macOS `say` (Rishi, en-IN) standing in for recorded human
+  voice-over. Good enough to run the Phase 0 playtest; not good enough to ship.
+  Replacing it is a matter of replacing files — see `tool/README.md`.
 - Elo item difficulty (§9) is not wired up; there is no item pool large enough
   at Phase 0 for the ratings to converge, and BKT alone covers Band A.
 - Palm rejection is by contact *identity*, not contact *area*. One pointer

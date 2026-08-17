@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rekha/audio/voice.dart';
 import 'package:rekha/engine/geometry.dart';
 import 'package:rekha/main.dart';
 import 'package:rekha/models/content.dart';
@@ -60,7 +61,9 @@ void main() {
 
   testWidgets('a child can go from cold start to earned stars', timeout: const Timeout(Duration(seconds: 60)), (tester) async {
     final (state, curriculum) = await boot();
-    await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+    final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
     await tester.pump();
 
     // 1. Identity is one tap on an animal. No keyboard anywhere.
@@ -81,11 +84,28 @@ void main() {
     // 3. The lesson: three activities, traced end to end.
     expect(find.text('Slide all the way down!'), findsOneWidget);
     final lesson = curriculum.lessons.first;
+
+    // The prompt is spoken on arrival — a three-year-old cannot read it, so
+    // an unspoken prompt is no instruction at all (§2).
+    expect(voice.spoken, [VoiceClip.prompt(lesson.activities.first.id)]);
+
+    // And tapping it says it again, for the child who looked away.
+    await tester.tap(find.byIcon(Icons.volume_up_rounded));
+    await tester.pump();
+    expect(voice.spoken.length, 2);
+    expect(voice.spoken.last, VoiceClip.prompt(lesson.activities.first.id));
+
     for (var i = 0; i < lesson.activities.length; i++) {
       expect(find.byType(TraceCanvas), findsOneWidget);
       await traceActivity(tester);
       await tester.pump(const Duration(milliseconds: 120));
     }
+
+    // Every activity announced itself as the child reached it.
+    expect(
+      [for (final a in lesson.activities) VoiceClip.prompt(a.id)],
+      everyElement(isIn(voice.spoken)),
+    );
 
     // 4. Stars, and they persist.
     expect(find.text('You did it!'), findsOneWidget);
@@ -118,7 +138,9 @@ void main() {
       await state.awardLesson(l.id, 3);
     }
 
-    await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+    final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -174,7 +196,9 @@ void main() {
 
   testWidgets('an abandoned trace is never scored as a failure', timeout: const Timeout(Duration(seconds: 60)), (tester) async {
     final (state, curriculum) = await boot();
-    await tester.pumpWidget(RekhaApp(state: state, curriculum: curriculum));
+    final voice = SilentVoice();
+    await tester.pumpWidget(
+        RekhaApp(state: state, curriculum: curriculum, voice: voice));
     await tester.pump();
     await tester.tap(find.text('🐘'));
     await tester.pump();

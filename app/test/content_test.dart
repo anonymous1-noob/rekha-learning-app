@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rekha/audio/voice.dart';
 import 'package:rekha/engine/geometry.dart';
 import 'package:rekha/engine/trace_scorer.dart';
 import 'package:rekha/main.dart' show kContentPacks;
@@ -190,6 +191,43 @@ void main() {
     }
     expect(pack.lessons.last.title, 'One Hundred');
     expect(pack.lessons.last.skill, 'number.tens.100');
+  });
+
+  test('every spoken line in the curriculum has a clip that ships', () async {
+    final curriculum = await Curriculum.load(packs);
+    const locale = 'en-IN';
+
+    // A missing clip is silence, and silence is indistinguishable from a
+    // broken app to a child who cannot read the prompt. Adding a lesson
+    // without recording it has to fail here rather than in a five-year-old's
+    // hands.
+    final expected = <VoiceClip>[
+      for (final lesson in curriculum.lessons) ...[
+        VoiceClip.title(lesson.id),
+        for (final a in lesson.activities) VoiceClip.prompt(a.id),
+      ],
+      // Spoken UI, so no screen depends on reading.
+      const VoiceClip.ui('pick_friend'),
+      const VoiceClip.ui('you_did_it'),
+      const VoiceClip.ui('back_to_map'),
+      const VoiceClip.ui('show_me'),
+    ];
+
+    expect(expected.length, 66 + 216 + 4);
+
+    for (final clip in expected) {
+      final key = clip.assetKey(locale);
+      final ByteData bytes;
+      try {
+        bytes = await rootBundle.load(key);
+      } catch (_) {
+        fail('no audio shipped for $clip ($key)');
+      }
+      // A clip that exists but is empty is the failure mode of a text-to-
+      // speech voice that was listed but not installed — it writes a header
+      // and nothing else.
+      expect(bytes.lengthInBytes, greaterThan(1200), reason: '$clip is silent');
+    }
   });
 
   test('a letter traced backwards is detected as reversed', () async {

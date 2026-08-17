@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/voice.dart';
 import '../engine/trace_scorer.dart';
 import '../models/content.dart';
 import '../models/progress.dart';
@@ -22,8 +23,28 @@ class _LessonScreenState extends State<LessonScreen> {
   final List<int> _starsPerActivity = [];
   final _replay = ValueNotifier<int>(0);
 
+  /// Held rather than read from context on demand, because it is needed in
+  /// dispose, after the element is already detached from the tree.
+  Voice? _voice;
+  bool _spokeFirst = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _voice = VoiceScope.of(context);
+    // The prompt is the instruction. A child who cannot read has to hear it
+    // before anything on screen means anything.
+    if (!_spokeFirst) {
+      _spokeFirst = true;
+      _speakPrompt();
+    }
+  }
+
+  void _speakPrompt() => _voice?.speak(VoiceClip.prompt(_activity.id));
+
   @override
   void dispose() {
+    _voice?.stop();
     _replay.dispose();
     super.dispose();
   }
@@ -47,6 +68,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final isLast = _index == widget.lesson.activities.length - 1;
     if (!isLast) {
       setState(() => _index++);
+      _speakPrompt();
       return;
     }
 
@@ -82,15 +104,34 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      // Spoken aloud in production; never required to be read.
-                      _activity.prompt,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Hue.ink,
+                    // The prompt is spoken on arrival; this replays it. The
+                    // whole line is the target, not just the icon — a
+                    // four-year-old aims badly, and the text is decoration to
+                    // them anyway.
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        _speakPrompt();
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.volume_up_rounded,
+                              size: 28, color: Hue.sky),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _activity.prompt,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: Hue.ink,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

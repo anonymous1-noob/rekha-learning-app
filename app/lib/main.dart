@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'audio/voice.dart';
 import 'models/content.dart';
 import 'models/progress.dart';
 import 'screens/avatar_screen.dart';
@@ -28,24 +29,37 @@ Future<void> main() async {
   final state = await AppState.load();
   final curriculum = await Curriculum.load(kContentPacks);
 
-  runApp(RekhaApp(state: state, curriculum: curriculum));
+  runApp(RekhaApp(
+    state: state,
+    curriculum: curriculum,
+    voice: BundledVoice(),
+  ));
 }
 
 class RekhaApp extends StatelessWidget {
-  const RekhaApp({super.key, required this.state, required this.curriculum});
+  const RekhaApp({
+    super.key,
+    required this.state,
+    required this.curriculum,
+    required this.voice,
+  });
 
   final AppState state;
   final Curriculum curriculum;
+  final Voice voice;
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      state: state,
-      child: MaterialApp(
-        title: 'Rekha',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: _Root(curriculum: curriculum),
+    return VoiceScope(
+      voice: voice,
+      child: AppScope(
+        state: state,
+        child: MaterialApp(
+          title: 'Rekha',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          home: _Root(curriculum: curriculum),
+        ),
       ),
     );
   }
