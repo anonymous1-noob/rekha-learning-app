@@ -50,6 +50,11 @@ class TraceCanvasState extends State<TraceCanvas>
   bool _finished = false;
   Timer? _settle;
 
+  /// The live attempt, so tests can inspect what a given contact actually did
+  /// to the trace rather than inferring it from what was painted.
+  @visibleForTesting
+  ActivityAttempt? get debugAttempt => _attempt;
+
   @override
   void initState() {
     super.initState();
@@ -102,6 +107,9 @@ class TraceCanvasState extends State<TraceCanvas>
     final layout = TraceLayout.fit(size, leftHanded: widget.leftHanded);
     _scaled = [for (final s in widget.activity.strokes) layout.apply(s)];
     _attempt = ActivityAttempt(_scaled, widget.band, kLogicalPxPerMm);
+    // The old attempt's contact means nothing to the new one.
+    _activePointer = null;
+    _drawing = false;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _playDemo();
@@ -117,6 +125,44 @@ class TraceCanvasState extends State<TraceCanvas>
         milliseconds: (len * 3.2).clamp(900, 3200).toInt(),
       )
       ..forward(from: 0);
+  }
+
+  /// Exactly one contact draws (§5 palm rejection).
+  ///
+  /// Children aged three to five rest a hand on the glass. Every contact used
+  /// to be fed into the same stroke, so palm and fingertip positions
+  /// interleaved into one line, and lifting *either* ended the stroke
+  /// mid-letter. The surface now picks one contact and ignores the rest.
+  int? _activePointer;
+
+  void _onPointerDown(PointerDownEvent e) {
+    final a = _attempt;
+    if (a == null || a.finished || _finished) return;
+
+    if (_activePointer != null) {
+      // Something is already down. Hand over only if it never engaged the
+      // guide — that is the palm-first case, where the heel of the hand
+      // lands before the fingertip does. Once a contact is genuinely
+      // tracing, nothing can steal the stroke from it.
+      if (a.current.engaged) return;
+      _drawing = false;
+    }
+
+    _activePointer = e.pointer;
+    _onDown(e.localPosition);
+  }
+
+  void _onPointerMove(PointerMoveEvent e) {
+    if (e.pointer != _activePointer) return;
+    _onMove(e.localPosition);
+  }
+
+  void _onPointerEnd(PointerEvent e) {
+    // A resting palm lifting is not a pen lift, and must not end the stroke
+    // or count against the child's score.
+    if (e.pointer != _activePointer) return;
+    _activePointer = null;
+    _onUp();
   }
 
   void _onDown(Offset p) {
@@ -185,10 +231,10 @@ class TraceCanvasState extends State<TraceCanvas>
 
         return Listener(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => _onDown(e.localPosition),
-          onPointerMove: (e) => _onMove(e.localPosition),
-          onPointerUp: (_) => _onUp(),
-          onPointerCancel: (_) => _onUp(),
+          onPointerDown: _onPointerDown,
+          onPointerMove: _onPointerMove,
+          onPointerUp: _onPointerEnd,
+          onPointerCancel: _onPointerEnd,
           child: CustomPaint(
             size: size,
             painter: _TracePainter(

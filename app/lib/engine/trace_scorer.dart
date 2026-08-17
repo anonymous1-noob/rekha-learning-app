@@ -193,6 +193,13 @@ class StrokeAttempt {
     return false;
   }
 
+  /// Whether this attempt has ever accepted an in-tolerance point.
+  ///
+  /// A contact that has not engaged is not tracing anything — it is resting
+  /// somewhere off the path. The canvas uses that to tell a fingertip from
+  /// the heel of a hand without needing contact-area data.
+  bool get engaged => _inkStarted;
+
   void lift() {
     if (!complete) lifts++;
   }

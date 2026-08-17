@@ -1,6 +1,6 @@
 # Rekha — Phase 0
 
-The tracing engine and the first two chapters of Band A, built against the
+The tracing engine and the first four chapters of Band A, built against the
 design doc (`../rekha.html`). Section references in the code point back to it.
 
 **Scope is deliberately Phase 0 from the roadmap (§16):** tracing engine,
@@ -22,7 +22,7 @@ The gate this build exists to test, quoting the doc:
 
 ```sh
 flutter pub get
-flutter test          # 25 unit + widget tests
+flutter test          # 28 unit + widget tests
 flutter run           # iOS or Android; landscape, tablet preferred
 
 # The same journey, on a real device or simulator:
@@ -62,13 +62,22 @@ and asserts every number from 10 to 100 is named. A generator that silently
 skipped 47 would still emit plausible-looking strokes — it could not emit the
 word.
 
+`test/palm_test.dart` — 3 tests with two real contacts on the glass, in the
+order a small hand actually makes them. The tracing surface used to feed every
+pointer into the same stroke, which produced two defects that nothing else
+caught: lifting a resting palm counted as lifting the pencil and ended the
+stroke, and a second contact landing ahead on the guide skipped the child
+forward through the letter (13% → 37% of the way in, measured). One contact
+draws now; a palm that lands *first* still hands over, because a contact that
+never engages the guide is not the one doing the drawing.
+
 `test/flow_test.dart` — 3 tests driving the real widget tree end to end. The
 first picks an avatar, opens lesson one, physically drags along every stroke of
 all three activities, and asserts stars were awarded, three attempts were logged
 against the right skill, mastery moved off its prior, and lesson two unlocked.
 The second stands the child at the chapter boundary and asserts both chapters
 are named on the one path and that the map has scrolled itself to the letters —
-46 nodes is far too long to hand a child at lesson 21 and expect them to find
+66 nodes is far too long to hand a child at lesson 21 and expect them to find
 it. The third abandons a trace a third of the way through and asserts nothing is
 scored, nothing is logged, and no failure state appears.
 
@@ -93,8 +102,9 @@ driven by an always-on pulse animation. Paths are now cached on the immutable
 `Stroke`, and the assisted ink is accumulated incrementally as the child draws.
 That matters directly for the low-end Android risk in §17.
 
-`integration_test/app_test.dart` — the same two journeys again, but executing
-on the device. The widget tests run in a fake-async zone at a synthetic screen
+`integration_test/app_test.dart` — 4 tests running the same journeys on the
+device, including a letter lesson and a five-activity counting lesson at their
+own bands. The widget tests run in a fake-async zone at a synthetic screen
 size; this layer runs against real `SharedPreferences` on real disk, the real
 asset bundle, the device's true size and pixel ratio, real frame timings and a
 real rasteriser. That is where the remaining class of bugs lives: layout
@@ -138,6 +148,8 @@ integration_test/
 assets/content/
   nursery_en_in.json   20 lessons, 60 activities — data, not code
   alphabet_en_in.json  26 lessons, 78 activities — uppercase A–Z
+  numbers_digits_en_in.json    10 lessons, 30 activities — the digits 0–9
+  numbers_counting_en_in.json  10 lessons, 48 activities — every number 10–100
 ```
 
 ## The alphabet chapter
@@ -256,5 +268,10 @@ on-device mastery estimates the adaptive engine uses, so the two can't drift.
   Nursery children can't read, which is the whole premise of §2.
 - Elo item difficulty (§9) is not wired up; there is no item pool large enough
   at Phase 0 for the ratings to converge, and BKT alone covers Band A.
-- Palm rejection is single-pointer only. Real contact-area rejection needs
-  platform channels and a device matrix, per the §17 low-end Android risk.
+- Palm rejection is by contact *identity*, not contact *area*. One pointer
+  draws; the rest are ignored, and a resting palm is recognised by the fact
+  that it never engages the guide. That covers the cases a three-to-five-year-
+  old actually produces. What it cannot do is reject a large contact that
+  happens to land squarely on the path — that needs `radiusMajor`, which is
+  zero in the simulator, so the threshold cannot be chosen honestly until the
+  §17 device matrix exists.
