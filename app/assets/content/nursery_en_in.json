@@ -1,0 +1,636 @@
+{
+ "id": "nursery.en-IN",
+ "title": "Lines and Shapes",
+ "version": 1,
+ "locale": "en-IN",
+ "band": "nursery",
+ "lessons": [
+  {
+   "id": "n01",
+   "title": "Down the Slide",
+   "skill": "motor.line.vertical",
+   "icon": "🛝",
+   "activities": [
+    {
+     "id": "n01a",
+     "prompt": "Slide all the way down!",
+     "strokes": [
+      "M500 80 L500 520"
+     ]
+    },
+    {
+     "id": "n01b",
+     "prompt": "Three slides. Top to bottom.",
+     "strokes": [
+      "M250 80 L250 520",
+      "M500 80 L500 520",
+      "M750 80 L750 520"
+     ]
+    },
+    {
+     "id": "n01c",
+     "prompt": "Big slide, little slide.",
+     "strokes": [
+      "M200 100 L200 500",
+      "M400 170 L400 430",
+      "M600 100 L600 500",
+      "M800 170 L800 430"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n02",
+   "title": "Across the Bridge",
+   "skill": "motor.line.horizontal",
+   "icon": "🌉",
+   "activities": [
+    {
+     "id": "n02a",
+     "prompt": "Walk across the bridge.",
+     "strokes": [
+      "M100 300 L900 300"
+     ]
+    },
+    {
+     "id": "n02b",
+     "prompt": "Two bridges to cross.",
+     "strokes": [
+      "M100 180 L900 180",
+      "M100 420 L900 420"
+     ]
+    },
+    {
+     "id": "n02c",
+     "prompt": "A ladder lying down.",
+     "strokes": [
+      "M150 150 L850 150",
+      "M150 300 L850 300",
+      "M150 450 L850 450"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n03",
+   "title": "Standing and Sleeping",
+   "skill": "motor.line.mixed",
+   "icon": "➕",
+   "activities": [
+    {
+     "id": "n03a",
+     "prompt": "Down first, then across.",
+     "strokes": [
+      "M500 80 L500 520",
+      "M150 300 L850 300"
+     ]
+    },
+    {
+     "id": "n03b",
+     "prompt": "Make a big box corner.",
+     "strokes": [
+      "M200 120 L200 480",
+      "M200 120 L800 120",
+      "M200 480 L800 480"
+     ]
+    },
+    {
+     "id": "n03c",
+     "prompt": "Build a letter H!",
+     "strokes": [
+      "M250 120 L250 480",
+      "M750 120 L750 480",
+      "M250 300 L750 300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n04",
+   "title": "Slanting Ropes",
+   "skill": "motor.line.diagonal",
+   "icon": "🪢",
+   "activities": [
+    {
+     "id": "n04a",
+     "prompt": "Climb up the rope.",
+     "strokes": [
+      "M200 500 L800 100"
+     ]
+    },
+    {
+     "id": "n04b",
+     "prompt": "Cross the ropes.",
+     "strokes": [
+      "M200 100 L800 500",
+      "M800 100 L200 500"
+     ]
+    },
+    {
+     "id": "n04c",
+     "prompt": "Up, down, up again.",
+     "strokes": [
+      "M200 500 L400 100",
+      "M400 100 L600 500",
+      "M600 500 L800 100"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n05",
+   "title": "The Big Hill",
+   "skill": "motor.curve.arch",
+   "icon": "⛰️",
+   "activities": [
+    {
+     "id": "n05a",
+     "prompt": "Over the hill we go.",
+     "strokes": [
+      "M150 480 C150 120 850 120 850 480"
+     ]
+    },
+    {
+     "id": "n05b",
+     "prompt": "Two hills in a row.",
+     "strokes": [
+      "M150 480 C150 180 500 180 500 480",
+      "M500 480 C500 180 850 180 850 480"
+     ]
+    },
+    {
+     "id": "n05c",
+     "prompt": "Three little hills.",
+     "strokes": [
+      "M120 480 C120 220 380 220 380 480",
+      "M380 480 C380 220 620 220 620 480",
+      "M620 480 C620 220 880 220 880 480"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n06",
+   "title": "Waves at Sea",
+   "skill": "motor.curve.wave",
+   "icon": "🌊",
+   "activities": [
+    {
+     "id": "n06a",
+     "prompt": "Ride the waves.",
+     "strokes": [
+      "M100 300 C180 180 260 420 340 300 C420 180 500 420 580 300 C660 180 740 420 820 300"
+     ]
+    },
+    {
+     "id": "n06b",
+     "prompt": "Two rows of waves.",
+     "strokes": [
+      "M100 180 C220 60 340 300 460 180 C580 60 700 300 820 180",
+      "M100 430 C220 310 340 550 460 430 C580 310 700 550 820 430"
+     ]
+    },
+    {
+     "id": "n06c",
+     "prompt": "Long, gentle waves.",
+     "strokes": [
+      "M100 300 C250 140 400 460 550 300 C700 140 820 400 900 300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n07",
+   "title": "Rolling Hills",
+   "skill": "motor.curve.bump",
+   "icon": "🏞️",
+   "activities": [
+    {
+     "id": "n07a",
+     "prompt": "Bump, bump!",
+     "strokes": [
+      "M150 450 C150 250 350 250 350 450 C350 250 550 250 550 450"
+     ]
+    },
+    {
+     "id": "n07b",
+     "prompt": "Three bumps this time.",
+     "strokes": [
+      "M120 450 C120 260 300 260 300 450 C300 260 480 260 480 450 C480 260 660 260 660 450"
+     ]
+    },
+    {
+     "id": "n07c",
+     "prompt": "Now dip down instead.",
+     "strokes": [
+      "M150 200 C150 420 350 420 350 200 C350 420 550 420 550 200 C550 420 750 420 750 200"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n08",
+   "title": "Zig-Zag Mountain",
+   "skill": "motor.zigzag.basic",
+   "icon": "🏔️",
+   "activities": [
+    {
+     "id": "n08a",
+     "prompt": "Up and down the peaks.",
+     "strokes": [
+      "M120 450 L300 150 L480 450 L660 150 L840 450"
+     ]
+    },
+    {
+     "id": "n08b",
+     "prompt": "Sharp little zig-zags.",
+     "strokes": [
+      "M120 200 L260 450 L400 200 L540 450 L680 200 L820 450"
+     ]
+    },
+    {
+     "id": "n08c",
+     "prompt": "A very busy mountain!",
+     "strokes": [
+      "M120 300 L220 150 L320 450 L420 150 L520 450 L620 150 L720 450 L820 300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n09",
+   "title": "Lightning Zag",
+   "skill": "motor.zigzag.sharp",
+   "icon": "⚡",
+   "activities": [
+    {
+     "id": "n09a",
+     "prompt": "Crackle! Draw the lightning.",
+     "strokes": [
+      "M600 80 L350 320 L520 320 L300 540"
+     ]
+    },
+    {
+     "id": "n09b",
+     "prompt": "A bigger bolt.",
+     "strokes": [
+      "M700 80 L380 300 L560 300 L280 540"
+     ]
+    },
+    {
+     "id": "n09c",
+     "prompt": "Two bolts in the sky.",
+     "strokes": [
+      "M420 80 L200 300 L330 300 L150 520",
+      "M820 80 L600 300 L730 300 L550 520"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n10",
+   "title": "Round and Round",
+   "skill": "shape.circle",
+   "icon": "⭕",
+   "activities": [
+    {
+     "id": "n10a",
+     "prompt": "Go all the way around.",
+     "strokes": [
+      "M500 100 C610.5 100 700 189.5 700 300 C700 410.5 610.5 500 500 500 C389.5 500 300 410.5 300 300 C300 189.5 389.5 100 500 100"
+     ]
+    },
+    {
+     "id": "n10b",
+     "prompt": "Two round wheels.",
+     "strokes": [
+      "M320 170 C391.8 170 450 228.2 450 300 C450 371.8 391.8 430 320 430 C248.2 430 190 371.8 190 300 C190 228.2 248.2 170 320 170",
+      "M680 170 C751.8 170 810 228.2 810 300 C810 371.8 751.8 430 680 430 C608.2 430 550 371.8 550 300 C550 228.2 608.2 170 680 170"
+     ]
+    },
+    {
+     "id": "n10c",
+     "prompt": "Three little bubbles.",
+     "strokes": [
+      "M250 200 C305.2 200 350 244.8 350 300 C350 355.2 305.2 400 250 400 C194.8 400 150 355.2 150 300 C150 244.8 194.8 200 250 200",
+      "M500 200 C555.2 200 600 244.8 600 300 C600 355.2 555.2 400 500 400 C444.8 400 400 355.2 400 300 C400 244.8 444.8 200 500 200",
+      "M750 200 C805.2 200 850 244.8 850 300 C850 355.2 805.2 400 750 400 C694.8 400 650 355.2 650 300 C650 244.8 694.8 200 750 200"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n11",
+   "title": "The Sun",
+   "skill": "shape.circle.compound",
+   "icon": "☀️",
+   "activities": [
+    {
+     "id": "n11a",
+     "prompt": "Draw the sunny circle.",
+     "strokes": [
+      "M500 160 C577.3 160 640 222.7 640 300 C640 377.3 577.3 440 500 440 C422.7 440 360 377.3 360 300 C360 222.7 422.7 160 500 160"
+     ]
+    },
+    {
+     "id": "n11b",
+     "prompt": "Now add four rays.",
+     "strokes": [
+      "M500 160 C577.3 160 640 222.7 640 300 C640 377.3 577.3 440 500 440 C422.7 440 360 377.3 360 300 C360 222.7 422.7 160 500 160",
+      "M500 130 L500 50",
+      "M500 470 L500 550",
+      "M330 300 L250 300",
+      "M670 300 L750 300"
+     ]
+    },
+    {
+     "id": "n11c",
+     "prompt": "A sun with slanty rays.",
+     "strokes": [
+      "M500 190 C560.8 190 610 239.2 610 300 C610 360.8 560.8 410 500 410 C439.2 410 390 360.8 390 300 C390 239.2 439.2 190 500 190",
+      "M420 220 L340 140",
+      "M580 220 L660 140",
+      "M420 380 L340 460",
+      "M580 380 L660 460"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n12",
+   "title": "Loop the Loop",
+   "skill": "motor.curve.loop",
+   "icon": "🎢",
+   "activities": [
+    {
+     "id": "n12a",
+     "prompt": "Round the loop and out.",
+     "strokes": [
+      "M150 460 C150 250 420 250 420 390 C420 490 250 490 250 380 C250 270 520 250 780 460"
+     ]
+    },
+    {
+     "id": "n12b",
+     "prompt": "Two loops in a row.",
+     "strokes": [
+      "M120 460 C120 280 330 280 330 400 C330 480 190 480 190 390 C190 300 400 280 480 400 C540 290 720 290 720 400 C720 480 590 480 590 400 C590 300 780 300 880 460"
+     ]
+    },
+    {
+     "id": "n12c",
+     "prompt": "Curly ribbon!",
+     "strokes": [
+      "M140 400 C140 240 340 240 340 380 C340 470 210 470 210 380 C210 260 430 240 520 380 C600 250 780 250 800 370 C815 460 690 470 680 390 C670 300 820 280 900 380"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n13",
+   "title": "Snail Shell",
+   "skill": "motor.curve.spiral",
+   "icon": "🐌",
+   "activities": [
+    {
+     "id": "n13a",
+     "prompt": "Curl into the shell.",
+     "strokes": [
+      "M760 300 C760 190 640 90 500 90 C360 90 240 190 240 300 C240 410 360 500 500 500 C610 500 690 430 690 350 C690 275 620 225 540 225 C475 225 430 270 430 320 C430 365 465 395 505 395"
+     ]
+    },
+    {
+     "id": "n13b",
+     "prompt": "Curl the other way.",
+     "strokes": [
+      "M240 300 C240 190 360 90 500 90 C640 90 760 190 760 300 C760 410 640 500 500 500 C390 500 310 430 310 350 C310 275 380 225 460 225 C525 225 570 270 570 320 C570 365 535 395 495 395"
+     ]
+    },
+    {
+     "id": "n13c",
+     "prompt": "Two little snails.",
+     "strokes": [
+      "M430 300 C430 220 360 150 280 150 C200 150 130 220 130 300 C130 380 200 440 280 440 C340 440 385 400 385 350 C385 305 345 275 300 275",
+      "M870 300 C870 220 800 150 720 150 C640 150 570 220 570 300 C570 380 640 440 720 440 C780 440 825 400 825 350 C825 305 785 275 740 275"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n14",
+   "title": "Square Box",
+   "skill": "shape.square",
+   "icon": "🟥",
+   "activities": [
+    {
+     "id": "n14a",
+     "prompt": "All four sides. Go!",
+     "strokes": [
+      "M300 130 L700 130 L700 470 L300 470 L300 130"
+     ]
+    },
+    {
+     "id": "n14b",
+     "prompt": "One side at a time.",
+     "strokes": [
+      "M300 130 L700 130",
+      "M700 130 L700 470",
+      "M700 470 L300 470",
+      "M300 470 L300 130"
+     ]
+    },
+    {
+     "id": "n14c",
+     "prompt": "A box inside a box.",
+     "strokes": [
+      "M200 100 L800 100 L800 500 L200 500 L200 100",
+      "M330 200 L670 200 L670 400 L330 400 L330 200"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n15",
+   "title": "Triangle Tent",
+   "skill": "shape.triangle",
+   "icon": "⛺",
+   "activities": [
+    {
+     "id": "n15a",
+     "prompt": "Up, down, and close it!",
+     "strokes": [
+      "M500 120 L790 470 L210 470 L500 120"
+     ]
+    },
+    {
+     "id": "n15b",
+     "prompt": "One line at a time.",
+     "strokes": [
+      "M500 120 L790 470",
+      "M790 470 L210 470",
+      "M210 470 L500 120"
+     ]
+    },
+    {
+     "id": "n15c",
+     "prompt": "Two tents side by side.",
+     "strokes": [
+      "M280 150 L470 470 L90 470 L280 150",
+      "M720 150 L910 470 L530 470 L720 150"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n16",
+   "title": "A Little House",
+   "skill": "shape.compound",
+   "icon": "🏠",
+   "activities": [
+    {
+     "id": "n16a",
+     "prompt": "Draw the door.",
+     "strokes": [
+      "M370 180 L630 180 L630 500 L370 500 L370 180"
+     ]
+    },
+    {
+     "id": "n16b",
+     "prompt": "Walls first, then the roof.",
+     "strokes": [
+      "M300 250 L700 250 L700 500 L300 500 L300 250",
+      "M260 250 L500 90 L740 250"
+     ]
+    },
+    {
+     "id": "n16c",
+     "prompt": "House with a window!",
+     "strokes": [
+      "M300 250 L700 250 L700 500 L300 500 L300 250",
+      "M260 250 L500 90 L740 250",
+      "M390 320 L500 320 L500 420 L390 420 L390 320"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n17",
+   "title": "Curvy Snake",
+   "skill": "motor.curve.s",
+   "icon": "🐍",
+   "activities": [
+    {
+     "id": "n17a",
+     "prompt": "Ssssss! Follow the snake.",
+     "strokes": [
+      "M720 170 C720 90 530 80 430 155 C330 230 390 320 510 345 C630 370 710 425 665 495 C620 560 410 555 310 470"
+     ]
+    },
+    {
+     "id": "n17b",
+     "prompt": "A long wriggly snake.",
+     "strokes": [
+      "M120 460 C220 330 320 470 420 340 C520 210 620 350 720 230 C790 145 860 190 900 250"
+     ]
+    },
+    {
+     "id": "n17c",
+     "prompt": "Two snakes wriggling.",
+     "strokes": [
+      "M120 200 C220 90 320 230 420 120 C500 35 560 80 600 140",
+      "M120 470 C220 360 320 500 420 390 C500 305 560 350 600 410"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n18",
+   "title": "Walking Cane",
+   "skill": "motor.curve.hook",
+   "icon": "🍭",
+   "activities": [
+    {
+     "id": "n18a",
+     "prompt": "Up the stick, round the top.",
+     "strokes": [
+      "M400 520 L400 250 C400 130 640 130 640 250"
+     ]
+    },
+    {
+     "id": "n18b",
+     "prompt": "Two candy canes.",
+     "strokes": [
+      "M250 520 L250 250 C250 140 450 140 450 250",
+      "M650 520 L650 250 C650 140 850 140 850 250"
+     ]
+    },
+    {
+     "id": "n18c",
+     "prompt": "An umbrella in the rain.",
+     "strokes": [
+      "M180 250 C180 90 820 90 820 250",
+      "M500 250 L500 460 C500 540 380 540 380 470"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n19",
+   "title": "Star Path",
+   "skill": "shape.star",
+   "icon": "⭐",
+   "activities": [
+    {
+     "id": "n19a",
+     "prompt": "Draw a star without lifting!",
+     "strokes": [
+      "M500 80 L629 478 L291 232 L709 232 L371 478 L500 80"
+     ]
+    },
+    {
+     "id": "n19b",
+     "prompt": "A pointy star.",
+     "strokes": [
+      "M500 100 L560 265 L735 265 L594 368 L648 533 L500 431 L352 533 L406 368 L265 265 L440 265 L500 100"
+     ]
+    },
+    {
+     "id": "n19c",
+     "prompt": "Two twinkling stars.",
+     "strokes": [
+      "M280 110 L370 385 L136 215 L424 215 L190 385 L280 110",
+      "M720 210 L810 485 L576 315 L864 315 L630 485 L720 210"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n20",
+   "title": "The Big Pattern Path",
+   "skill": "motor.pattern.review",
+   "icon": "🗺️",
+   "activities": [
+    {
+     "id": "n20a",
+     "prompt": "Line, hill, zig-zag!",
+     "strokes": [
+      "M100 350 L280 350 C280 180 440 180 440 350 L560 350 L640 200 L730 450 L820 350 L920 350"
+     ]
+    },
+    {
+     "id": "n20b",
+     "prompt": "Wave, loop, and home.",
+     "strokes": [
+      "M100 300 C180 190 260 410 340 300 C400 220 500 220 540 320 C560 400 460 420 450 350 C440 280 560 260 660 340 L920 340"
+     ]
+    },
+    {
+     "id": "n20c",
+     "prompt": "The whole adventure!",
+     "strokes": [
+      "M90 400 L200 400 L280 200 L360 480 L440 300 C500 160 620 160 660 300 C690 400 580 440 560 370 C545 310 650 280 740 360 L830 250 L910 400"
+     ]
+    }
+   ]
+  }
+ ]
+}

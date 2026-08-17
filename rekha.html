@@ -1,0 +1,1003 @@
+<title>Rekha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   REKHA — design spec
+   Palette: school exercise book. Cool paper, fountain-pen ink,
+   pale ruled blue, brick-red margin rule, marigold for rewards.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --paper:      #F4F5F1;
+  --raised:     #EBEDE6;
+  --sunk:       #E2E5DC;
+  --ink:        #17202A;
+  --ink-2:      #4A5763;
+  --ink-3:      #6B7783;
+  --hair:       #D5D9CF;
+  --rule:       #A9C3D6;
+  --margin:     #C8452F;
+  --margin-soft:#E8C4BC;
+  --marigold:   #D9930F;
+  --verdigris:  #2E6B57;
+
+  --font-display: "Iowan Old Style", "Charter", "Bitstream Charter", Cambria, Georgia, "Times New Roman", serif;
+  --font-body: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", "Roboto Mono", monospace;
+
+  --gutter: clamp(1.25rem, 7vw, 5.5rem);
+  --measure: 66ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #16201C;
+    --raised:     #1E2B26;
+    --sunk:       #121A17;
+    --ink:        #E6EBE4;
+    --ink-2:      #AEBBB2;
+    --ink-3:      #8A968D;
+    --hair:       #2C3A34;
+    --rule:       #46697A;
+    --margin:     #E3705A;
+    --margin-soft:#5A3A34;
+    --marigold:   #F0BC55;
+    --verdigris:  #6FBF9B;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #16201C;
+  --raised:     #1E2B26;
+  --sunk:       #121A17;
+  --ink:        #E6EBE4;
+  --ink-2:      #AEBBB2;
+  --ink-3:      #8A968D;
+  --hair:       #2C3A34;
+  --rule:       #46697A;
+  --margin:     #E3705A;
+  --margin-soft:#5A3A34;
+  --marigold:   #F0BC55;
+  --verdigris:  #6FBF9B;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── page frame: the red margin rule of a school notebook ── */
+
+.page {
+  position: relative;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem) 6rem var(--gutter);
+}
+.page::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: calc(var(--gutter) - 1.5rem);
+  width: 1px;
+  background: var(--margin);
+  opacity: .55;
+}
+@media (max-width: 700px) {
+  .page::before { left: calc(var(--gutter) - .75rem); }
+}
+
+/* ── typography ── */
+
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: .98; letter-spacing: -.02em; }
+h2 { font-size: clamp(1.5rem, 3.4vw, 2.05rem); line-height: 1.15; letter-spacing: -.01em; }
+h3 { font-size: 1.16rem; line-height: 1.3; }
+h4 { font-size: .98rem; line-height: 1.35; font-family: var(--font-body); font-weight: 650; }
+p  { margin: 0; max-width: var(--measure); }
+a  { color: inherit; text-decoration-color: var(--margin); text-underline-offset: 3px; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.lede { font-size: 1.2rem; color: var(--ink-2); max-width: 58ch; }
+.small { font-size: .87rem; color: var(--ink-2); }
+.mono { font-family: var(--font-mono); font-size: .84em; }
+strong { font-weight: 650; color: var(--ink); }
+
+/* ── sections ── */
+
+section {
+  display: grid;
+  gap: 1.15rem;
+  padding: 3.4rem 0;
+  border-top: 1px solid var(--hair);
+  position: relative;
+}
+section > * { min-width: 0; }
+
+.sec-head { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.sec-num {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--margin);
+  letter-spacing: .06em;
+  flex: none;
+}
+@media (min-width: 1080px) {
+  .sec-num { position: absolute; left: calc(-1 * var(--gutter) + 0.4rem); top: 3.75rem; }
+  .sec-head { padding-left: 0; }
+}
+
+/* ── hero ── */
+
+.hero { padding: clamp(3rem, 9vw, 6rem) 0 3.2rem; border-top: 0; gap: 1.5rem; }
+.wordmark { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.wordmark .deva {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--margin);
+  font-family: var(--font-display);
+  opacity: .9;
+}
+.hero-meta {
+  display: flex; gap: 1.4rem; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: .74rem;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  padding-top: .4rem;
+}
+
+/* ── trace demo ── */
+
+.trace {
+  background: var(--raised);
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  padding: 1.1rem 1.1rem 1rem;
+  display: grid;
+  gap: .85rem;
+  max-width: 46rem;
+}
+.trace-tabs { display: flex; gap: .4rem; flex-wrap: wrap; }
+.trace-tabs button {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .42rem .8rem;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.trace-tabs button[aria-pressed="true"] {
+  background: var(--margin);
+  border-color: var(--margin);
+  color: #FFF7F4;
+}
+.trace-tabs button:focus-visible,
+.trace-reset:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
+
+.trace-stage {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.trace-stage svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.guide  { fill: none; stroke: var(--rule); stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: .35; }
+.dots   { fill: none; stroke: var(--ink-3); stroke-width: 2.5; stroke-dasharray: 2 14; stroke-linecap: round; opacity: .8; }
+.ink    { fill: none; stroke: var(--margin); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.ghost  { fill: var(--marigold); opacity: 0; }
+.star   { fill: var(--marigold); opacity: 0; transform-origin: center; transform-box: fill-box; }
+.trace-stage.done .star { opacity: 1; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .trace-stage.done .star { animation: none; }
+}
+
+.trace-readout {
+  display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center;
+  font-family: var(--font-mono); font-size: .74rem; color: var(--ink-2);
+}
+.trace-readout b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.trace-reset {
+  margin-left: auto; background: none; border: 0; color: var(--ink-3);
+  font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; cursor: pointer; padding: .2rem;
+}
+
+/* ── generic blocks ── */
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.card {
+  background: var(--raised);
+  border: 1px solid var(--hair);
+  border-left: 2px solid var(--margin);
+  border-radius: 2px;
+  padding: .95rem 1.05rem;
+  display: grid; gap: .4rem; align-content: start;
+}
+.card.neutral { border-left-color: var(--hair); }
+.card.gold { border-left-color: var(--marigold); }
+.card.green { border-left-color: var(--verdigris); }
+.card p { font-size: .92rem; color: var(--ink-2); }
+
+.scroll { overflow-x: auto; border: 1px solid var(--hair); border-radius: 2px; background: var(--raised); }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; min-width: 34rem; }
+th, td { text-align: left; padding: .58rem .8rem; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th {
+  font-family: var(--font-mono); font-size: .68rem; letter-spacing: .11em;
+  text-transform: uppercase; color: var(--ink-3); font-weight: 500;
+  background: var(--sunk); position: sticky; top: 0;
+}
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+pre {
+  margin: 0; padding: .95rem 1.05rem; overflow-x: auto;
+  background: var(--sunk); border: 1px solid var(--hair); border-radius: 2px;
+  font-family: var(--font-mono); font-size: .8rem; line-height: 1.6; color: var(--ink-2);
+}
+code { font-family: var(--font-mono); font-size: .88em; }
+p code, li code, td code { color: var(--ink); background: var(--sunk); padding: .06em .32em; border-radius: 2px; }
+
+ul, ol { margin: 0; padding-left: 1.15rem; max-width: var(--measure); display: grid; gap: .38rem; }
+li { padding-left: .15rem; }
+li::marker { color: var(--margin); }
+
+.pill {
+  display: inline-block; font-family: var(--font-mono); font-size: .66rem;
+  letter-spacing: .1em; text-transform: uppercase; padding: .15rem .48rem;
+  border-radius: 2px; border: 1px solid currentColor; white-space: nowrap;
+}
+.pill.p1 { color: var(--verdigris); }
+.pill.p2 { color: var(--marigold); }
+.pill.p3 { color: var(--ink-3); }
+.pill.warn { color: var(--margin); }
+
+.note {
+  border-left: 2px solid var(--marigold);
+  background: var(--raised);
+  padding: .8rem 1rem;
+  max-width: var(--measure);
+  font-size: .92rem; color: var(--ink-2);
+}
+.note b { color: var(--ink); }
+
+/* ── curriculum ladder ── */
+
+.ladder { display: grid; gap: .3rem; }
+.rung {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: .1rem 1rem;
+  align-items: baseline;
+  padding: .55rem .8rem;
+  background: var(--raised);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+}
+.rung .lvl { font-family: var(--font-mono); font-size: .76rem; color: var(--margin); letter-spacing: .04em; }
+.rung .body { font-size: .92rem; color: var(--ink-2); }
+.rung .body b { color: var(--ink); font-weight: 600; }
+.band { padding-top: 1.1rem; }
+.band:first-child { padding-top: 0; }
+.band > .eyebrow { display: block; padding-bottom: .35rem; }
+@media (max-width: 560px) {
+  .rung { grid-template-columns: 1fr; }
+}
+
+/* ── loop diagram ── */
+
+.loop { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.loop-step {
+  flex: 1 1 8.5rem;
+  background: var(--raised);
+  border: 1px solid var(--hair);
+  border-top: 2px solid var(--margin);
+  border-radius: 2px;
+  padding: .7rem .8rem;
+  display: grid; gap: .25rem; align-content: start;
+}
+.loop-step .n { font-family: var(--font-mono); font-size: .66rem; color: var(--ink-3); letter-spacing: .1em; }
+.loop-step .t { font-weight: 650; font-size: .92rem; }
+.loop-step .d { font-size: .82rem; color: var(--ink-2); }
+
+.foot {
+  padding: 2.4rem 0 0;
+  border-top: 1px solid var(--hair);
+  font-size: .85rem;
+  color: var(--ink-3);
+  max-width: var(--measure);
+}
+</style>
+
+<div class="page">
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="wordmark">
+    <h1>Rekha</h1>
+    <span class="deva">रेखा</span>
+  </div>
+  <p class="lede">A learning game that starts with a three-year-old dragging a finger along a dotted line, and ends with a fifteen-year-old sitting a Class&nbsp;10 board-pattern mock. One app, thirteen levels, no ads.</p>
+  <div class="hero-meta">
+    <span>Game design + technical spec</span>
+    <span>Nursery → Class 10</span>
+    <span>CBSE &amp; Cambridge-aligned</span>
+    <span>v0.1 draft</span>
+  </div>
+
+  <div class="trace" id="trace">
+    <div class="trace-tabs" role="group" aria-label="Stroke primitive">
+      <button data-shape="line" aria-pressed="true">Straight</button>
+      <button data-shape="curve" aria-pressed="false">Curve</button>
+      <button data-shape="zig" aria-pressed="false">Zig-zag</button>
+    </div>
+    <div class="trace-stage" id="stage">
+      <svg viewBox="0 0 520 220" id="svg" aria-label="Interactive tracing demo. Drag along the dotted path.">
+        <path class="guide" id="guide"></path>
+        <path class="dots"  id="dots"></path>
+        <path class="ink"   id="inkPath"></path>
+        <circle class="ghost" id="ghost" r="9"></circle>
+        <path class="star" id="star" d="M470 34 l6.2 12.6 13.9 2 -10 9.8 2.4 13.8 -12.5-6.5 -12.4 6.5 2.4-13.8 -10-9.8 13.9-2 z"></path>
+      </svg>
+    </div>
+    <div class="trace-readout">
+      <span>coverage <b id="rCov">0%</b></span>
+      <span>mean dev <b id="rDev">—</b></span>
+      <span>direction <b id="rDir">ok</b></span>
+      <span>lifts <b id="rLift">0</b></span>
+      <button class="trace-reset" id="reset">reset</button>
+    </div>
+  </div>
+  <p class="small" style="max-width:46rem">That readout is the actual scoring model — coverage, mean perpendicular deviation, monotonic direction, pen lifts. §5 specifies how each term is computed and how the tolerances loosen for a preschooler.</p>
+</section>
+
+<!-- ══════════════════ 01 ══════════════════ -->
+<section>
+  <span class="sec-num">§01</span>
+  <div class="sec-head"><h2>What the product actually is</h2></div>
+  <p>Rekha is a <strong>single app spanning thirteen grade levels</strong>, structured as a game rather than a courseware catalogue. A child opens it at three and, if the product does its job, is still opening it at fifteen. Everything below follows from that one commitment — it is what makes the content pipeline the hard problem rather than the engine, and what makes the durability decisions in §14 load-bearing.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h4>The through-line</h4>
+      <p>Every activity is <em>drawn, dragged, or decided</em> — never a wall of text with a Next button. The tracing engine that teaches a curve at age three becomes the engine for constructing an angle bisector at Class&nbsp;7.</p>
+    </div>
+    <div class="card neutral">
+      <h4>The audience is two people</h4>
+      <p>The child plays; the parent decides whether to keep it installed. The parent dashboard (§11) is not a side feature — it is the retention mechanism for the paying user.</p>
+    </div>
+    <div class="card neutral">
+      <h4>Two boards, one spine</h4>
+      <p>Skills are board-neutral. CBSE and Cambridge/IB are <em>orderings and weightings</em> over the same skill graph, selected at onboarding. Adding a third board later is a data file, not a fork.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>One concern with the brief as written, stated once.</b> Nursery→Class&nbsp;10 across four subjects is roughly 1,900 modules and 15,000+ authored items — a multi-year content operation that will outweigh the engineering by a wide margin. The full scope is specified below as asked, and §15 phases it so that a complete, shippable vertical slice (Nursery–Class&nbsp;2) lands in month six rather than year three.
+  </div>
+</section>
+
+<!-- ══════════════════ 02 ══════════════════ -->
+<section>
+  <span class="sec-num">§02</span>
+  <div class="sec-head"><h2>Design principles</h2></div>
+  <ol>
+    <li><strong>The first sixty seconds require no reading.</strong> A pre-literate child must reach a successful trace without an adult. No text-gated onboarding, no typed name, no email.</li>
+    <li><strong>Difficulty adapts; the reward does not shrink.</strong> A struggling child gets easier items, not fewer stars. Adaptation is invisible to the player and visible only to the parent.</li>
+    <li><strong>Failure is never rendered red.</strong> Below Class&nbsp;3 there is no wrong answer state — only "let's try that bit again," with the demonstration replayed.</li>
+    <li><strong>No dark patterns, and the list is explicit.</strong> No ads, no loot boxes, no purchasable advantage, no loss-framed streaks, no push notifications to a child's device, no leaderboards under age eight.</li>
+    <li><strong>Content is data, code is engine.</strong> A new chapter must never require an app-store release. See §14.</li>
+    <li><strong>Offline is the default assumption.</strong> Lessons run with the radio off. Only exams, sync, and leaderboards need the network.</li>
+  </ol>
+</section>
+
+<!-- ══════════════════ 03 ══════════════════ -->
+<section>
+  <span class="sec-num">§03</span>
+  <div class="sec-head"><h2>The curriculum ladder</h2></div>
+  <p>Thirteen levels in four bands. Numbering here is real sequence — a level unlocks only when the one below it is cleared, and the skill graph enforces prerequisites within levels too.</p>
+
+  <div class="ladder">
+    <div class="band">
+      <span class="eyebrow">Band A · Early Learning · ages 3–5 · Nursery, LKG, UKG</span>
+      <div class="rung"><span class="lvl">Nursery</span><span class="body"><b>Motor foundations.</b> Straight lines, curves, zig-zags, loops, spirals. Shape tracing (circle, square, triangle). Pattern completion. Colour and size sorting. No letters yet.</span></div>
+      <div class="rung"><span class="lvl">LKG</span><span class="body"><b>Letters and early number.</b> A–Z uppercase then lowercase, stroke-order enforced. Numerals 1–20 with counting sets. Phonic sound-to-letter matching. Hindi स्वर/व्यंजन optional track.</span></div>
+      <div class="rung"><span class="lvl">UKG</span><span class="body"><b>Blending and quantity.</b> CVC word building, sight words, letter-sound blending. Numbers 21–100, number line, before/after/between, simple addition within 10 using objects.</span></div>
+    </div>
+
+    <div class="band">
+      <span class="eyebrow">Band B · Primary · ages 6–10 · Classes 1–5</span>
+      <div class="rung"><span class="lvl">Class 1–2</span><span class="body"><b>Reading and arithmetic.</b> Vocabulary sets, sentence assembly, punctuation. Addition and subtraction to 100 with and without regrouping; place value; time, money, measurement.</span></div>
+      <div class="rung"><span class="lvl">Class 3–5</span><span class="body"><b>Fluency.</b> Multiplication and division, factors, fractions and decimals, basic geometry. Reading comprehension, parts of speech, paragraph writing. EVS: living things, our environment, our body.</span></div>
+    </div>
+
+    <div class="band">
+      <span class="eyebrow">Band C · Middle · ages 11–13 · Classes 6–8</span>
+      <div class="rung"><span class="lvl">Class 6–8</span><span class="body"><b>Abstraction.</b> Integers, rational numbers, ratio and proportion, introductory algebra (expressions → linear equations), mensuration, data handling. Grammar: tense, voice, clauses; comprehension and précis. Science split into physics/chemistry/biology strands with <b>interactive diagrams</b> (circuits, cell structure, states of matter, digestive system). Social Studies: history timelines, map work, civics.</span></div>
+    </div>
+
+    <div class="band">
+      <span class="eyebrow">Band D · Secondary · ages 14–15 · Classes 9–10</span>
+      <div class="rung"><span class="lvl">Class 9–10</span><span class="body"><b>Board preparation.</b> Four full subject modules — Mathematics (polynomials, coordinate geometry, trigonometry, statistics), Science (motion, light, chemical reactions, life processes), English (literature, writing skills, grammar), Social Science (history, geography, civics, economics). Chapter tests, blueprinted mock papers, previous-year pattern papers, final board-format exam.</span></div>
+    </div>
+  </div>
+
+  <p class="small">Cambridge/IB mapping: Band A ≈ Early Years, Band B ≈ Primary Stages 1–5, Band C ≈ Lower Secondary 6–8, Band D ≈ IGCSE Core. Because ordering differs (fractions arrive earlier in Cambridge; Indian history is CBSE-only), the board selection reorders chapters and hides board-specific ones rather than duplicating content.</p>
+</section>
+
+<!-- ══════════════════ 04 ══════════════════ -->
+<section>
+  <span class="sec-num">§04</span>
+  <div class="sec-head"><h2>The core loop</h2></div>
+  <p>One loop, tuned per band. Under Class&nbsp;1 the quiz step becomes a non-scored "showcase" and the timer is removed entirely.</p>
+  <div class="loop">
+    <div class="loop-step"><span class="n">01</span><span class="t">Pick</span><span class="d">Map screen shows the next unlocked lesson, pre-selected. One tap.</span></div>
+    <div class="loop-step"><span class="n">02</span><span class="t">Watch</span><span class="d">Ghost hand demonstrates once, at the child's pace. Skippable after the first success.</span></div>
+    <div class="loop-step"><span class="n">03</span><span class="t">Do</span><span class="d">3–6 activities from the engine set (§7). Adaptive selection targets ~85% success.</span></div>
+    <div class="loop-step"><span class="n">04</span><span class="t">Earn</span><span class="d">0–3 stars, immediate. Sticker or avatar item drops on milestone.</span></div>
+    <div class="loop-step"><span class="n">05</span><span class="t">Check</span><span class="d">Module quiz after every 4–6 lessons. Timed from Class&nbsp;1 up.</span></div>
+    <div class="loop-step"><span class="n">06</span><span class="t">Advance</span><span class="d">Chapter closes, next unlocks, mascot reacts. Parent gets a weekly digest.</span></div>
+  </div>
+</section>
+
+<!-- ══════════════════ 05 ══════════════════ -->
+<section>
+  <span class="sec-num">§05</span>
+  <div class="sec-head"><h2>The tracing engine</h2></div>
+  <p>This is the piece that has to be genuinely good, because it is the first thing a three-year-old touches and the thing a parent judges the app on in the store. Everything else in the app is a variation of quiz UI; this is bespoke.</p>
+
+  <h3>Representation</h3>
+  <p>A glyph is an <strong>ordered list of strokes</strong>. Each stroke is a cubic Bézier chain, resampled at authoring time to a polyline of points spaced evenly by arc length. Every point carries its normalised arc-length parameter <code>t ∈ [0,1]</code>.</p>
+<pre>Glyph {
+  id: "en.upper.A",  script: "latin",  unicode: "A",
+  strokes: [
+    { path: "M20 180 L60 20",  direction: "up-right",   hint: "start at the bottom" },
+    { path: "M60 20  L100 180", direction: "down-right", hint: "slide back down" },
+    { path: "M35 130 L85 130",  direction: "right",      hint: "cross the middle" }
+  ],
+  tolerance_mm: 6.0,   assist: 0.8,   demo_speed: 0.7
+}</pre>
+
+  <h3>Scoring</h3>
+  <p>Five terms, each independently reportable to the adaptive engine so a diagnosis is possible ("she traces accurately but reverses direction on <span class="mono">S</span>"):</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Failure it catches</th></tr></thead>
+      <tbody>
+        <tr><td><b>Coverage</b></td><td>Fraction of guide sample points visited within tolerance radius</td><td>Stopping short; skipping the middle</td></tr>
+        <tr><td><b>Deviation</b></td><td>Mean and max perpendicular distance from the path centreline</td><td>Wobble; loose motor control</td></tr>
+        <tr><td><b>Direction</b></td><td>Monotonic increase of <code>t</code>; regressions counted</td><td>Tracing backwards — very common, invisible to a naïve hit-test</td></tr>
+        <tr><td><b>Sequence</b></td><td>Strokes completed in authored order</td><td>Drawing A's crossbar first; wrong stroke order in Devanagari</td></tr>
+        <tr><td><b>Lifts</b></td><td>Pointer-up events before stroke completion</td><td>Hesitancy; a stroke that is too long for the child</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tolerance in millimetres, not pixels</h3>
+  <p>A 6&nbsp;mm tolerance is 6&nbsp;mm on a phone and 6&nbsp;mm on a tablet; 26&nbsp;px is not. Convert via device DPI at runtime. Tolerance tightens with level, not with device:</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Level</th><th class="num">Tolerance</th><th class="num">Assist</th><th>Pass threshold</th></tr></thead>
+      <tbody>
+        <tr><td>Nursery</td><td class="num">8.0 mm</td><td class="num">0.9</td><td>Coverage ≥ 70%</td></tr>
+        <tr><td>LKG</td><td class="num">6.0 mm</td><td class="num">0.8</td><td>Coverage ≥ 80%, sequence correct</td></tr>
+        <tr><td>UKG</td><td class="num">4.5 mm</td><td class="num">0.5</td><td>Coverage ≥ 85%, direction clean</td></tr>
+        <tr><td>Class 1+</td><td class="num">3.0 mm</td><td class="num">0.2</td><td>Coverage ≥ 90%, mean dev ≤ 1.5 mm</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Assisted ink</h3>
+  <p><strong>The rendered stroke snaps toward the path centreline, weighted by the <code>assist</code> factor.</strong> A three-year-old's actual trace is a wobbling mess; the ink she sees is a clean letter. This is the single highest-leverage decision in the whole engine — at that age, the feeling of having drawn something beautiful is the entire motivation, and fidelity of the rendering is worth nothing. Assist decreases as mastery rises, so by Class&nbsp;1 the child sees what she actually drew.</p>
+
+  <h3>Details that decide whether it feels good</h3>
+  <ul>
+    <li><strong>Left-handed mode.</strong> Mirror the ghost hand and shift the glyph right so the child's own hand doesn't cover it. Ask once at setup; a genuinely common omission.</li>
+    <li><strong>Haptics.</strong> Light impact at each checkpoint (every ~15% of arc length) so progress is felt, not just seen. Distinct success pattern on completion.</li>
+    <li><strong>Palm rejection.</strong> Ignore pointers with contact area above threshold, and ignore all but the first active pointer.</li>
+    <li><strong>Recovery, not rejection.</strong> Drifting outside tolerance does not fail the attempt — the guide pulses and the ghost re-demonstrates the remaining segment from the current position.</li>
+    <li><strong>Devanagari stroke order.</strong> The शिरोरेखा (headline) is drawn <em>last</em>, and several conjuncts have non-obvious order. The stroke model already supports this; the authoring must respect it or the Hindi track teaches bad handwriting.</li>
+    <li><strong>Stylus and finger both.</strong> No stylus requirement, but honour pressure and tilt when present.</li>
+  </ul>
+
+  <div class="note"><b>Same engine, later.</b> At Class&nbsp;6–10 the tracing engine is reused for geometric construction (bisectors, perpendiculars, loci) and for free-body and circuit diagram completion. Building it well once pays across the full ladder.</div>
+</section>
+
+<!-- ══════════════════ 06 ══════════════════ -->
+<section>
+  <span class="sec-num">§06</span>
+  <div class="sec-head"><h2>Content model</h2></div>
+  <p>Two structures, deliberately separate. The <strong>curriculum tree</strong> is what the child navigates; the <strong>skill graph</strong> is what the adaptive engine reasons over. Keeping them apart is what lets one content set serve two boards.</p>
+<pre>Curriculum  →  Grade  →  Subject  →  Chapter  →  Module  →  Lesson  →  Activity  →  Item
+                                                    ↑                         ↑
+                                             quiz attaches here        engine + payload
+
+Skill (DAG, board-neutral)
+  id: "math.frac.add_unlike"
+  prerequisites: ["math.frac.equivalent", "math.num.lcm"]
+  items: [ item ids across many grades ]
+  mastery: { p_L0: 0.15, p_T: 0.22, p_S: 0.08, p_G: 0.20 }   // per-skill BKT priors
+
+Item
+  id, skill_ids[], engine, difficulty (Elo, server-maintained),
+  payload (engine-specific), locale, board_tags[], asset_refs[],
+  a11y: { alt_text, audio_prompt_id }</pre>
+  <p>An <em>item</em> belongs to skills, not to a grade. A grade's chapter is a curated <em>selection</em> over items. This is why board switching, remediation ("go back and fix LCM"), and cross-grade revision all work without duplicating content.</p>
+</section>
+
+<!-- ══════════════════ 07 ══════════════════ -->
+<section>
+  <span class="sec-num">§07</span>
+  <div class="sec-head"><h2>The ten engines</h2></div>
+  <p>This is the durability decision. <strong>Every one of the ~15,000 items across thirteen levels must be expressible in this closed set.</strong> If it can't, the set grows deliberately and with a version bump — never ad hoc, or the app becomes unmaintainable by Class&nbsp;4.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Engine</th><th>Does</th><th>Spans</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">trace</td><td>Stroke-ordered path following (§5)</td><td>Nursery → Class 10 (constructions)</td></tr>
+        <tr><td class="mono">tap-select</td><td>Choose one or many from images/text/audio</td><td>All</td></tr>
+        <tr><td class="mono">drag-place</td><td>Drag objects to targets, ordering, sorting, matching</td><td>All</td></tr>
+        <tr><td class="mono">assemble</td><td>Build a sequence from tiles — words, sentences, equations, timelines</td><td>UKG → Class 10</td></tr>
+        <tr><td class="mono">numeric-entry</td><td>Keypad answer with unit, tolerance, and working-shown option</td><td>Class 1 → 10</td></tr>
+        <tr><td class="mono">text-entry</td><td>Short free text; rubric-graded (§9)</td><td>Class 4 → 10</td></tr>
+        <tr><td class="mono">diagram</td><td>Label, connect, and manipulate an interactive figure — circuits, cells, maps, graphs</td><td>Class 3 → 10</td></tr>
+        <tr><td class="mono">reader</td><td>Passage with inline audio, glossary tap, comprehension probes</td><td>Class 1 → 10</td></tr>
+        <tr><td class="mono">sim</td><td>Parameterised simulation with observable outcome — pendulum, titration, supply/demand</td><td>Class 6 → 10</td></tr>
+        <tr><td class="mono">minigame</td><td>Timed arcade skin wrapping any of the above for chapter-end play</td><td>All</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Mini-games are skins, not separate content. A "balloon pop" mini-game is <span class="mono">tap-select</span> with a timer, physics, and a different art layer — so a new mini-game costs art and tuning, never new item authoring.</p>
+</section>
+
+<!-- ══════════════════ 08 ══════════════════ -->
+<section>
+  <span class="sec-num">§08</span>
+  <div class="sec-head"><h2>Exams and promotion</h2></div>
+
+  <h3>Three tiers</h3>
+  <div class="grid">
+    <div class="card">
+      <h4>Module quiz</h4>
+      <p>8–12 items after every module. Generous age-scaled timer. Pass at 70%. Three attempts with a <em>regenerated</em> item set each time — a child must not learn the answer key.</p>
+    </div>
+    <div class="card gold">
+      <h4>Chapter test</h4>
+      <p>15–20 items, blueprinted across the chapter's skills. Feeds the parent dashboard's strength/weakness view. Retryable after a mandatory remediation lesson.</p>
+    </div>
+    <div class="card green">
+      <h4>Final exam</h4>
+      <p>Full level coverage, sectioned to board weightage. Server-delivered, server-timed, one sitting, resumable only on the same device within the window. Passing promotes.</p>
+    </div>
+  </div>
+
+  <h3>Promotion rule</h3>
+  <p>Promote when <strong>final exam ≥ 60% <em>and</em> ≥ 80% of the level's modules are complete</strong>. The second condition stops a bright child from test-skipping the practice that the next level assumes.</p>
+  <p>On a fail, the app does <strong>not</strong> repeat the year. It builds a <em>targeted remediation path</em>: the three to five weakest skills, sourced from the per-skill mastery estimates, as a short unit — typically two to three hours — followed by a fresh final. Repeating thirteen weeks of content a child mostly knows is how you lose the child.</p>
+
+  <div class="note"><b>No exams below Class&nbsp;1.</b> Timed, pass/fail assessment for a four-year-old is developmentally inappropriate and will read as such to parents and to app-store reviewers. Nursery/LKG/UKG end each chapter with a <em>showcase</em> — a replay of the child's own best traces, a certificate, and a mascot celebration. Nothing can be failed. Mastery is still measured silently and still drives adaptation and the parent dashboard; it just isn't shown to the child as a score.</div>
+
+  <h3>Exam integrity</h3>
+  <ul>
+    <li><strong>Server-authoritative.</strong> Items are selected and graded server-side; the client never holds the key. Timing anchored to server clock, not device clock.</li>
+    <li><strong>Per-student seeding.</strong> Item selection is seeded by student ID, so two children sitting side by side get different papers from the same blueprint.</li>
+    <li><strong>Device attestation.</strong> Play Integrity / App Attest on exam submission; unattested submissions are recorded but excluded from leaderboards.</li>
+    <li><strong>Anomaly flags.</strong> Impossibly fast completion, perfect score after repeated failures, and submissions from a device with many accounts are flagged for review — never auto-punished, since a shared family tablet is normal.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════ 09 ══════════════════ -->
+<section>
+  <span class="sec-num">§09</span>
+  <div class="sec-head"><h2>Adaptive difficulty</h2></div>
+  <p>The brief asks for AI-driven adaptation. The right answer is mostly <em>not</em> a language model in the loop — it is a well-understood mastery model that runs on-device, offline, in microseconds, and is auditable when a parent asks why their child was moved down a level. LLMs earn their place elsewhere in this system, and that boundary is drawn explicitly below.</p>
+
+  <h3>The model</h3>
+  <ul>
+    <li><strong>Bayesian Knowledge Tracing per skill</strong> — four parameters (<span class="mono">P(L₀), P(T), P(slip), P(guess)</span>) tracking <span class="mono">P(mastery)</span> after each item. Cheap, interpretable, and well-suited to the discrete-skill structure of Bands A–B.</li>
+    <li><strong>Elo item difficulty</strong> — every item carries a difficulty rating updated server-side from aggregate response data; every student carries a per-skill ability rating. Used from Class&nbsp;3 up, where item pools are large enough for the ratings to converge.</li>
+    <li><strong>Selection targets a success band, not a difficulty.</strong> Pick the next item whose predicted success probability is closest to target: <strong>0.85–0.90 for Bands A–B</strong> (young children quit fast, and the flow band must sit high), <strong>0.75–0.80 for Bands C–D</strong> (desirable difficulty; older learners tolerate and benefit from productive struggle).</li>
+    <li><strong>Unlocking</strong> is gated on prerequisite mastery — a skill opens when every prerequisite exceeds <span class="mono">P(mastery) &gt; 0.85</span>.</li>
+    <li><strong>Spaced review</strong> re-injects mastered skills on a decay schedule, weighted toward those that feed upcoming prerequisites.</li>
+  </ul>
+  <p>The whole per-student model is a few hundred floats. It <strong>runs entirely on-device</strong>, so adaptation works in aeroplane mode; the server recomputes from the event log on sync and reconciles.</p>
+
+  <h3>Where an LLM genuinely belongs</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Use</th><th>Model</th><th>Runs</th><th>Why there</th></tr></thead>
+      <tbody>
+        <tr><td>Curriculum blueprinting, skill-graph drafting, item spec design</td><td class="mono">claude-opus-5</td><td>Offline, authoring</td><td>Hardest reasoning; low volume; a human curriculum lead reviews every output</td></tr>
+        <tr><td>Item variant generation, distractor writing, passage drafting</td><td class="mono">claude-sonnet-5</td><td>Offline, batch</td><td>The volume workload — thousands of items. Batch API at 50% cost; human review before anything ships</td></tr>
+        <tr><td>Short free-text grading against a rubric (Class 4–10)</td><td class="mono">claude-sonnet-5</td><td>Server, at exam time</td><td>Rubric-bounded, logged, and appealable; disagreement with the rubric routes to a teacher queue</td></tr>
+        <tr><td>Plain-language weekly parent summary</td><td class="mono">claude-haiku-4-5</td><td>Server, weekly batch</td><td>Turns mastery vectors into a paragraph a parent can act on. Cheap, high volume, low stakes</td></tr>
+        <tr><td>Content QA sweep — reading level, cultural fit, factual check</td><td class="mono">claude-sonnet-5</td><td>Offline, CI</td><td>Catches drift across 15,000 items faster than any human pass</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>And where it does not.</strong> No unsupervised conversation between a model and a child. No real-time generation of on-screen content for under-13s — every word a child reads has been reviewed by a human. No model in the promotion decision. These are drawn as hard product lines, not tuning knobs, because the failure mode is unrecoverable reputationally.</p>
+</section>
+
+<!-- ══════════════════ 10 ══════════════════ -->
+<section>
+  <span class="sec-num">§10</span>
+  <div class="sec-head"><h2>Rewards</h2></div>
+  <div class="grid">
+    <div class="card gold"><h4>Stars</h4><p>0–3 per lesson, on accuracy and completion. Immediate, animated, audible. The primary feedback signal.</p></div>
+    <div class="card gold"><h4>Badges</h4><p>Milestones, not grinds — "traced all 26 letters", "30 days of learning", "first exam passed". Permanent, displayed on the profile.</p></div>
+    <div class="card gold"><h4>Certificates</h4><p>Generated on level completion with the child's chosen name. PDF, printable. Shareable <em>by the parent only</em>, from the parent app.</p></div>
+    <div class="card gold"><h4>Unlockables</h4><p>Purely cosmetic — avatar items, sticker book pages, crayon textures, mascot pets, map themes. Never curriculum.</p></div>
+  </div>
+  <h3>Guardrails</h3>
+  <ul>
+    <li>Curriculum is <strong>never</strong> gated behind cosmetic progression or repeat play.</li>
+    <li>Streaks count up and never reset to zero — a missed day pauses, it does not punish. No loss framing anywhere.</li>
+    <li>No timers on Band A content at all.</li>
+    <li>Session-length awareness: after an age-appropriate span (20 min Band A, 35 min B, 45 min C–D) the mascot suggests a break and the parent-set daily cap is honoured.</li>
+    <li>Notifications go to the <strong>parent's</strong> device. Never to the child's.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════ 11 ══════════════════ -->
+<section>
+  <span class="sec-num">§11</span>
+  <div class="sec-head"><h2>Leaderboards — and the problem with them</h2></div>
+  <p>The brief asks for city, state, country, and global rankings. That is buildable, and specified below. It also carries real risk with young children — competitive pressure, location inference, and the identifiability of a child from a fine-grained rank. The design below keeps the feature and removes the sharp edges; the tradeoff is the studio's to accept or override.</p>
+
+  <div class="grid">
+    <div class="card"><h4>Age floor</h4><p>Rankings are available from <strong>Class&nbsp;3 (age ~8)</strong> up. Below that, the competitive surface is the child's own personal best and a cooperative class goal.</p></div>
+    <div class="card"><h4>Off by default</h4><p>Opt-in from the parent dashboard, per child. A child cannot enable it.</p></div>
+    <div class="card"><h4>Pseudonyms only</h4><p>Handles are generated from a curated word list — "SwiftMangoTiger". No free text, ever, so no child can publish their real name.</p></div>
+    <div class="card"><h4>k-anonymity on geography</h4><p>City tier requires a minimum cohort of 50 active students; below that it rolls up to state. No neighbourhood, no school-level public rank.</p></div>
+    <div class="card"><h4>Bounded visibility</h4><p>Show the top 100 and the child's own ±5 band. Nobody is ever shown as last.</p></div>
+    <div class="card"><h4>Weekly reset</h4><p>Every board is "this week". A bad week expires; a good week is achievable. Season archives keep the highlights.</p></div>
+  </div>
+
+  <p><strong>Implementation:</strong> Redis sorted sets keyed <span class="mono">lb:{scope}:{geo_id}:{period}</span>, written only from server-graded exam and chapter-test results — never from client-reported scores. Scope tiers: <span class="mono">city → state → country → global</span>. Rank reads are cached 60s. Geography is derived from a parent-declared city at signup, not from GPS or IP — the app never requests location permission.</p>
+</section>
+
+<!-- ══════════════════ 12 ══════════════════ -->
+<section>
+  <span class="sec-num">§12</span>
+  <div class="sec-head"><h2>Parent, teacher, and child surfaces</h2></div>
+  <h3>Parent dashboard</h3>
+  <ul>
+    <li><strong>At a glance:</strong> current level, this week's minutes, streak, next milestone.</li>
+    <li><strong>Strengths and gaps:</strong> the skill graph rendered as a heat map, with the three weakest skills named in plain language and a one-tap "practise this" that queues a short unit.</li>
+    <li><strong>Exam history:</strong> every attempt, score, and item-level breakdown; certificates downloadable.</li>
+    <li><strong>Controls:</strong> daily time cap, quiet hours, leaderboard opt-in, board selection, language, data export and account deletion.</li>
+    <li><strong>Weekly digest:</strong> one email or push per week, written in plain language (§9), never a raw metrics dump.</li>
+    <li><strong>Multi-child:</strong> one parent account, up to six child profiles, independent progress.</li>
+  </ul>
+  <h3>Teacher / school mode</h3>
+  <p>A teacher joins a class via a school code, sees a roster-level version of the same heat map, assigns modules with due dates, and exports CSV. Teachers see aggregate and per-student <em>academic</em> data only — never a child's device, session times, or contact details.</p>
+  <h3>Child surface</h3>
+  <p>A map, a mascot, a sticker book, and a big button. No settings, no store, no text input beyond a numeric or short-answer keypad inside an activity, no way out of the app without a parental gate.</p>
+</section>
+
+<!-- ══════════════════ 13 ══════════════════ -->
+<section>
+  <span class="sec-num">§13</span>
+  <div class="sec-head"><h2>Technical architecture</h2></div>
+
+  <h3>Client — Flutter</h3>
+  <p><strong>Recommendation: Flutter for the entire app</strong>, with the tracing and mini-game surfaces drawn through <span class="mono">CustomPainter</span> / Flame on the Impeller renderer.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Option</th><th>Verdict</th><th>Reasoning</th></tr></thead>
+      <tbody>
+        <tr><td><b>Flutter</b></td><td><span class="pill p1">Chosen</span></td><td>One rendering pipeline for both the custom-drawn game surfaces and the dense dashboard/exam UI. Pixel-identical across iOS and Android, which matters when tolerances are specified in millimetres. Strong offline story with Drift/SQLite.</td></tr>
+        <tr><td>Unity</td><td><span class="pill p2">Rejected</span></td><td>Better game feel, but text-heavy and form-heavy screens are painful, app size is large, and the parent dashboard would effectively be a second app.</td></tr>
+        <tr><td>React Native</td><td><span class="pill p3">Rejected</span></td><td>Excellent for the dashboard, weak for 60fps custom-drawn tracing. Would force a two-technology client.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Offline-first data</h3>
+  <p>Local SQLite (Drift) holds content packs, the mastery model, and an append-only <strong>attempt event log</strong>. <em>Attempts are immutable events</em>, so sync is an append, not a merge — there are no write conflicts to resolve, which is what makes a shared family tablet with three children and intermittent connectivity actually work. An outbox queue drains on reconnect with idempotency keys.</p>
+<pre>Offline: lesson play · tracing · practice · mastery update · local stars
+Online:  content pack download · exam delivery + grading · leaderboards
+         · parent dashboard · sync · certificate generation</pre>
+
+  <h3>Backend</h3>
+  <ul>
+    <li><strong>API:</strong> stateless services behind a gateway; Postgres as the system of record (students, attempts, mastery snapshots, exam records).</li>
+    <li><strong>Leaderboards:</strong> Redis sorted sets (§11).</li>
+    <li><strong>Content delivery:</strong> versioned, signed content packs on object storage behind a CDN, addressed by <span class="mono">{grade}/{subject}/{locale}/{version}</span>. Delta updates; signature verified on device before install.</li>
+    <li><strong>Analytics:</strong> event pipeline feeding item-difficulty (Elo) recalibration and content QA — aggregate and pseudonymous, never behavioural profiling for advertising.</li>
+    <li><strong>Media:</strong> pre-rendered audio for all prompts (every instruction in the app is spoken, since Band A cannot read), CDN-cached, bundled for the current level.</li>
+  </ul>
+
+  <h3>Authentication — three very different users</h3>
+  <div class="grid">
+    <div class="card">
+      <h4>Parent — the account owner</h4>
+      <p>Email or phone OTP, optional passkey. Owns billing, consent, and every child profile. The only identity with a real credential.</p>
+    </div>
+    <div class="card">
+      <h4>Child — a profile, not an account</h4>
+      <p><strong>No email, no password, no typing.</strong> The child picks an avatar and a 4-image "picture password" in a fixed order. A pre-literate child can do this; a stranger cannot guess it. Profiles exist only under a parent account.</p>
+    </div>
+    <div class="card">
+      <h4>Teacher — federated</h4>
+      <p>School SSO (Google Workspace / Microsoft) or invite link plus school code. Scoped strictly to their class roster.</p>
+    </div>
+  </div>
+  <p class="small">Parental gate on every adult-only surface — settings, purchase, external links, sharing — using an age-appropriate challenge (two-digit arithmetic or a hold gesture), never a simple "are you an adult?" tap, which Apple's Kids Category review rejects.</p>
+</section>
+
+<!-- ══════════════════ 14 ══════════════════ -->
+<section>
+  <span class="sec-num">§14</span>
+  <div class="sec-head"><h2>Safety, privacy, and store compliance</h2></div>
+  <p>Being ad-free removes the single largest compliance risk in children's apps. What remains still shapes the architecture, so it is specified rather than deferred. <em>This is an engineering summary, not legal advice — have counsel confirm before launch, and note that India's DPDP rules were still settling as of the last review.</em></p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Regime</th><th>Applies</th><th>What it forces on the build</th></tr></thead>
+      <tbody>
+        <tr><td><b>India — DPDP Act 2023</b></td><td>Under 18</td><td>Verifiable parental consent before processing; no tracking or behavioural advertising directed at children. Drives the parent-owns-the-account model and the consent ledger.</td></tr>
+        <tr><td><b>US — COPPA</b></td><td>Under 13</td><td>Verifiable parental consent; data minimisation; no persistent identifiers for ad purposes; deletion on request.</td></tr>
+        <tr><td><b>EU — GDPR Art. 8</b></td><td>Under 13–16 by state</td><td>Consent age varies by member state; export and erasure endpoints; EU data residency option.</td></tr>
+        <tr><td><b>Apple Kids Category</b></td><td>Store listing</td><td>Parental gate on external links and purchases; no third-party analytics or ads without consent; privacy policy required.</td></tr>
+        <tr><td><b>Google Play Families</b></td><td>Store listing</td><td>Families policy compliance; Teacher Approved is worth targeting as a distribution channel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Data minimisation, concretely</h3>
+  <ul>
+    <li>Collected about a child: <strong>first name or nickname, grade, and learning events.</strong> Nothing else.</li>
+    <li>Not collected: date of birth beyond grade band, photographs, voice recordings, contacts, precise location, device advertising identifiers.</li>
+    <li>No third-party SDK receives child data. Crash reporting is scrubbed of identifiers.</li>
+    <li>Learning events are retained while the account is active plus twelve months; a parent-initiated delete purges within thirty days and is honoured across backups.</li>
+    <li>Consent is versioned and logged — who consented, when, to which policy version.</li>
+    <li>No chat, no user-generated content, no child-to-child communication of any kind. Nothing to moderate is the safest moderation policy.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════ 15 ══════════════════ -->
+<section>
+  <span class="sec-num">§15</span>
+  <div class="sec-head"><h2>Durability — surviving thirteen levels</h2></div>
+  <p>Most educational apps die of content operations, not of engineering. These four decisions are what let this one reach Class&nbsp;10.</p>
+  <ol>
+    <li><strong>Content ships without the app.</strong> The binary contains engines only. A new chapter is a signed content pack downloaded at runtime. No app-store release is on the critical path of the curriculum roadmap — the single most important structural decision in this document.</li>
+    <li><strong>Authoring is a pipeline, not a CMS habit.</strong> Items live as JSON in a git-backed repository, validated in CI against a JSON Schema, with a visual editor on top for non-engineer authors. CI checks schema validity, asset references, reading level, skill-graph reachability, and locale completeness. A broken item cannot merge.</li>
+    <li><strong>Engines are versioned and additive.</strong> An item declares <span class="mono">engine_version</span>. Old packs keep working when an engine gains features. Removing an engine capability requires migrating every item that uses it — which is why the set of ten is small and closed.</li>
+    <li><strong>Localisation is a dimension, not a fork.</strong> Content packs are per-locale from day one, even when only <span class="mono">en-IN</span> exists. Retrofitting locale into a shipped content model is far more expensive than carrying an unused axis.</li>
+  </ol>
+  <div class="note"><b>Scope arithmetic, so it isn't a surprise later.</b> Classes 1–10 × ~4 subjects × ~12 chapters × ~4 modules ≈ 1,900 modules; at ~8 items each, ≈15,000 items, plus Band A's several hundred trace and pattern activities, plus illustration and audio for all of it. At a sustainable rate for a small studio this is 24–36 months of content work with a team of six to eight authors and illustrators — running in parallel with, and outlasting, the engineering.</div>
+</section>
+
+<!-- ══════════════════ 16 ══════════════════ -->
+<section>
+  <span class="sec-num">§16</span>
+  <div class="sec-head"><h2>Roadmap</h2></div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Phase</th><th class="num">Duration</th><th>Ships</th><th>Gate to proceed</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>0 · Prototype</b><br><span class="pill p1">now</span></td><td class="num">6–8 wks</td>
+          <td>Tracing engine, 20 Nursery lessons, star reward, no backend</td>
+          <td>Ten children aged 3–5 complete a lesson unassisted, on a real device, watched.</td>
+        </tr>
+        <tr>
+          <td><b>1 · Vertical slice</b><br><span class="pill p2">launch</span></td><td class="num">5–6 mo</td>
+          <td>Nursery → Class 2, English + Maths. Offline play, parent dashboard, auth, content-pack pipeline. <em>No exams, no leaderboards.</em></td>
+          <td>Public launch. Measure D7/D30 retention and parent conversion before building further.</td>
+        </tr>
+        <tr>
+          <td><b>2 · Assessment</b></td><td class="num">4–5 mo</td>
+          <td>Classes 3–5. Exams, promotion, adaptive engine v1, leaderboards (opt-in), teacher mode.</td>
+          <td>Exam integrity holds at scale; promotion rates look sane against the mastery data.</td>
+        </tr>
+        <tr>
+          <td><b>3 · Middle school</b></td><td class="num">6–8 mo</td>
+          <td>Classes 6–8. Diagram and sim engines, science strands, adaptive v2 with Elo.</td>
+          <td>Retention holds through the age-11 cliff, where most learning apps lose their users.</td>
+        </tr>
+        <tr>
+          <td><b>4 · Board prep</b></td><td class="num">8–10 mo</td>
+          <td>Classes 9–10, four full subjects, blueprinted mocks, previous-year patterns, board-format finals.</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small"><strong>Team through Phase 1:</strong> 2 Flutter engineers · 1 backend · 1 game/graphics engineer for the tracing engine · 1 designer/illustrator · 1 curriculum lead · 1 part-time child-development advisor. Content authoring scales from Phase 2.</p>
+</section>
+
+<!-- ══════════════════ 17 ══════════════════ -->
+<section>
+  <span class="sec-num">§17</span>
+  <div class="sec-head"><h2>Open risks</h2></div>
+  <div class="grid">
+    <div class="card"><h4><span class="pill warn">High</span> Content volume</h4><p>The single most likely cause of failure. Mitigated by the phased ladder, the closed engine set, and LLM-assisted authoring under human review — but it remains the schedule's dominant term.</p></div>
+    <div class="card"><h4><span class="pill warn">High</span> The age-11 cliff</h4><p>Bands A–B are a proven category; Bands C–D compete with tuition, YouTube, and established exam-prep apps on very different terms. Phase 3's gate exists to find this out before Phase 4 is funded.</p></div>
+    <div class="card"><h4><span class="pill p2">Medium</span> Trace feel on low-end Android</h4><p>Touch latency and sampling rate vary widely on sub-₹10k devices. Needs a device matrix from Phase 0, not from beta.</p></div>
+    <div class="card"><h4><span class="pill p2">Medium</span> Leaderboard pressure</h4><p>Even with every guardrail in §11, ranking children is a reputational surface. Instrument it, and be willing to remove it if the data shows it drives quitting rather than engagement.</p></div>
+    <div class="card"><h4><span class="pill p2">Medium</span> Board drift</h4><p>CBSE revises syllabi. The skill-graph indirection absorbs most of it; a named curriculum owner must track NCERT changes each cycle.</p></div>
+    <div class="card"><h4><span class="pill p3">Low</span> Ad-free monetisation</h4><p>Family subscription plus school licensing. Out of scope here, but the pricing decision constrains Phase 1's paywall placement and should be settled before build.</p></div>
+  </div>
+</section>
+
+<p class="foot">Rekha — game design and technical specification, draft v0.1. Scope, phasing, and the leaderboard tradeoff in §11 are the three decisions worth settling before Phase 0 begins.</p>
+
+</div>
+
+<script>
+(function () {
+  var SHAPES = {
+    line:  "M50 110 L470 110",
+    curve: "M50 170 C160 20 240 20 300 110 C350 182 420 190 470 90",
+    zig:   "M50 60 L130 170 L210 60 L290 170 L370 60 L450 170"
+  };
+
+  var svg    = document.getElementById("svg");
+  var stage  = document.getElementById("stage");
+  var guide  = document.getElementById("guide");
+  var dots   = document.getElementById("dots");
+  var inkEl  = document.getElementById("inkPath");
+  var ghost  = document.getElementById("ghost");
+  var rCov   = document.getElementById("rCov");
+  var rDev   = document.getElementById("rDev");
+  var rDir   = document.getElementById("rDir");
+  var rLift  = document.getElementById("rLift");
+  var reset  = document.getElementById("reset");
+  var tabs   = document.querySelectorAll(".trace-tabs button");
+
+  var TOL = 30;          // user units — the tolerance radius
+  var samples = [];      // {x, y} evenly spaced along the guide
+  var total = 0;         // path length in user units
+  var idx = 0;           // furthest sample reached (monotonic)
+  var devs = [];         // perpendicular deviations recorded
+  var lifts = 0;
+  var back = 0;
+  var drawing = false;
+  var ghostTimer = null;
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function build(shape) {
+    var d = SHAPES[shape];
+    guide.setAttribute("d", d);
+    dots.setAttribute("d", d);
+    inkEl.setAttribute("d", d);
+
+    total = guide.getTotalLength();
+    samples = [];
+    var step = 2;
+    for (var l = 0; l <= total; l += step) {
+      samples.push(guide.getPointAtLength(l));
+    }
+    inkEl.style.strokeDasharray = total;
+    clear();
+    demo();
+  }
+
+  function clear() {
+    idx = 0; devs = []; lifts = 0; back = 0; drawing = false;
+    stage.classList.remove("done");
+    inkEl.style.strokeDashoffset = total;
+    render();
+  }
+
+  function render() {
+    var cov = samples.length > 1 ? idx / (samples.length - 1) : 0;
+    inkEl.style.strokeDashoffset = total * (1 - cov);
+    rCov.textContent = Math.round(cov * 100) + "%";
+    rDev.textContent = devs.length
+      ? (devs.reduce(function (a, b) { return a + b; }, 0) / devs.length).toFixed(1) + "u"
+      : "—";
+    rDir.textContent = back > 3 ? "reversed" : "ok";
+    rLift.textContent = lifts;
+  }
+
+  function demo() {
+    if (ghostTimer) { clearInterval(ghostTimer); ghostTimer = null; }
+    if (reduced) { ghost.style.opacity = 0; return; }
+    var i = 0;
+    ghost.style.opacity = 0.9;
+    ghostTimer = setInterval(function () {
+      if (i >= samples.length || drawing) {
+        ghost.style.opacity = 0;
+        clearInterval(ghostTimer); ghostTimer = null;
+        return;
+      }
+      ghost.setAttribute("cx", samples[i].x);
+      ghost.setAttribute("cy", samples[i].y);
+      i += 3;
+    }, 16);
+  }
+
+  function toUser(evt) {
+    var m = svg.getScreenCTM();
+    if (!m) return null;
+    var p = svg.createSVGPoint();
+    p.x = evt.clientX; p.y = evt.clientY;
+    return p.matrixTransform(m.inverse());
+  }
+
+  function advance(p) {
+    // Look ahead from the current index only — this is what enforces
+    // monotonic direction and catches backwards tracing.
+    var best = -1, bestD = Infinity;
+    var end = Math.min(samples.length, idx + 60);
+    for (var i = idx; i < end; i++) {
+      var dx = samples[i].x - p.x, dy = samples[i].y - p.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    // Behind the current position? Count it as a direction regression.
+    var behind = Infinity;
+    for (var j = Math.max(0, idx - 40); j < idx; j++) {
+      var ex = samples[j].x - p.x, ey = samples[j].y - p.y;
+      var e = Math.sqrt(ex * ex + ey * ey);
+      if (e < behind) behind = e;
+    }
+    if (behind < bestD && behind < TOL) { back++; render(); return; }
+
+    if (best >= 0 && bestD < TOL) {
+      idx = Math.max(idx, best);
+      devs.push(bestD);
+      if (idx >= samples.length - 2 && !stage.classList.contains("done")) {
+        stage.classList.add("done");
+      }
+      render();
+    }
+  }
+
+  svg.addEventListener("pointerdown", function (e) {
+    if (e.isPrimary === false) return;
+    drawing = true;
+    ghost.style.opacity = 0;
+    if (stage.classList.contains("done")) clear();
+    svg.setPointerCapture(e.pointerId);
+    var p = toUser(e); if (p) advance(p);
+  });
+
+  svg.addEventListener("pointermove", function (e) {
+    if (!drawing || e.isPrimary === false) return;
+    e.preventDefault();
+    var p = toUser(e); if (p) advance(p);
+  });
+
+  function up() {
+    if (!drawing) return;
+    drawing = false;
+    if (idx < samples.length - 2) { lifts++; render(); }
+  }
+  svg.addEventListener("pointerup", up);
+  svg.addEventListener("pointercancel", up);
+  svg.addEventListener("pointerleave", up);
+
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tabs.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      build(btn.getAttribute("data-shape"));
+    });
+  });
+
+  reset.addEventListener("click", function () { clear(); demo(); });
+
+  build("line");
+})();
+</script>
