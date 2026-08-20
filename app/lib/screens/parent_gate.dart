@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../audio/music.dart';
 import '../models/content.dart';
 import '../models/parent_report.dart';
 import '../models/progress.dart';
@@ -115,6 +116,19 @@ class GrownUpScreen extends StatelessWidget {
             subtitle: const Text(
               'Moves the shape and the guide hand so your child’s wrist '
               'does not cover what they are tracing.',
+            ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: state.musicOn,
+            onChanged: (v) async {
+              await state.setMusicOn(v);
+              if (context.mounted) await MusicScope.of(context).setEnabled(v);
+            },
+            title: const Text('Background music'),
+            subtitle: const Text(
+              'A quiet tune while your child works. It drops under every '
+              'spoken instruction, and the rewards still play without it.',
             ),
           ),
           const Divider(height: 28),

@@ -509,6 +509,61 @@
      "answer": 6
     }
    ]
+  },
+  {
+   "id": "xmathsclass1",
+   "title": "First Sums Test",
+   "skill": "exam.mathsclass1",
+   "icon": "🏅",
+   "exam": true,
+   "cost": 10,
+   "activities": [
+    {
+     "id": "xmathsclass101",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Count to Five.",
+     "stem": "🍎🍎🍎",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "xmathsclass102",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Count to Twenty.",
+     "stem": "⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐",
+     "choices": [
+      "18",
+      "19",
+      "20"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xmathsclass103",
+     "type": "numericEntry",
+     "prompt": "Show me this one. 4 + 1",
+     "question": "4 + 1",
+     "answer": 5
+    },
+    {
+     "id": "xmathsclass104",
+     "type": "numericEntry",
+     "prompt": "Show me this one. 10 - 6",
+     "question": "10 - 6",
+     "answer": 4
+    },
+    {
+     "id": "xmathsclass105",
+     "type": "numericEntry",
+     "prompt": "Show me this one. 14 - 8",
+     "question": "14 - 8",
+     "answer": 6
+    }
+   ]
   }
  ]
 }

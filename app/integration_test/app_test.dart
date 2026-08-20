@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:rekha/audio/voice.dart';
 import 'package:rekha/engine/geometry.dart';
+import 'package:rekha/audio/music.dart';
 import 'package:rekha/main.dart';
 import 'package:rekha/models/content.dart';
 import 'package:rekha/models/progress.dart';
@@ -82,7 +83,11 @@ void main() {
 
       final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
       await tester.pump(const Duration(milliseconds: 300));
 
       // The app is landscape-locked (Info.plist + AndroidManifest), so this
@@ -151,7 +156,11 @@ void main() {
 
       final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🦁');
 
@@ -203,7 +212,11 @@ void main() {
 
       final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🐢');
 
@@ -258,7 +271,11 @@ void main() {
 
       final voice = SilentVoice();
       await tester.pumpWidget(
-          RekhaApp(state: state, curriculum: curriculum, voice: voice));
+          RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🐦');
 
@@ -333,7 +350,11 @@ void main() {
 
       final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
       await tester.pump(const Duration(milliseconds: 300));
       await reachMap(tester, '🐘');
       await tester.tap(find.text('🛝'));

@@ -1,0 +1,83 @@
+{
+ "id": "level.nursery.en-IN",
+ "title": "Nursery Level Test",
+ "version": 1,
+ "locale": "en-IN",
+ "band": "nursery",
+ "lessons": [
+  {
+   "id": "xlnursery",
+   "title": "Nursery Level Test",
+   "skill": "level.nursery",
+   "icon": "🌱",
+   "exam": true,
+   "cost": 18,
+   "activities": [
+    {
+     "id": "xlnursery01",
+     "prompt": "Now Down the Slide. Show me what you can do.",
+     "strokes": [
+      "M200 100 L200 500",
+      "M400 170 L400 430",
+      "M600 100 L600 500",
+      "M800 170 L800 430"
+     ]
+    },
+    {
+     "id": "xlnursery02",
+     "prompt": "Now Slanting Ropes. Show me what you can do.",
+     "strokes": [
+      "M200 500 L400 100",
+      "M400 100 L600 500",
+      "M600 500 L800 100"
+     ]
+    },
+    {
+     "id": "xlnursery03",
+     "prompt": "Now Waves at Sea. Show me what you can do.",
+     "strokes": [
+      "M100 300 C250 140 400 460 550 300 C700 140 820 400 900 300"
+     ]
+    },
+    {
+     "id": "xlnursery04",
+     "prompt": "Now Lightning Zag. Show me what you can do.",
+     "strokes": [
+      "M420 80 L200 300 L330 300 L150 520",
+      "M820 80 L600 300 L730 300 L550 520"
+     ]
+    },
+    {
+     "id": "xlnursery05",
+     "prompt": "Now Loop the Loop. Show me what you can do.",
+     "strokes": [
+      "M140 400 C140 240 340 240 340 380 C340 470 210 470 210 380 C210 260 430 240 520 380 C600 250 780 250 800 370 C815 460 690 470 680 390 C670 300 820 280 900 380"
+     ]
+    },
+    {
+     "id": "xlnursery06",
+     "prompt": "Now Triangle Tent. Show me what you can do.",
+     "strokes": [
+      "M280 150 L470 470 L90 470 L280 150",
+      "M720 150 L910 470 L530 470 L720 150"
+     ]
+    },
+    {
+     "id": "xlnursery07",
+     "prompt": "Now Curvy Snake. Show me what you can do.",
+     "strokes": [
+      "M120 200 C220 90 320 230 420 120 C500 35 560 80 600 140",
+      "M120 470 C220 360 320 500 420 390 C500 305 560 350 600 410"
+     ]
+    },
+    {
+     "id": "xlnursery08",
+     "prompt": "Now The Big Pattern Path. Show me what you can do.",
+     "strokes": [
+      "M90 400 L200 400 L280 200 L360 480 L440 300 C500 160 620 160 660 300 C690 400 580 440 560 370 C545 310 650 280 740 360 L830 250 L910 400"
+     ]
+    }
+   ]
+  }
+ ]
+}

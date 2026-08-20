@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rekha/audio/voice.dart';
 import 'package:rekha/engine/geometry.dart';
+import 'package:rekha/audio/music.dart';
 import 'package:rekha/main.dart';
 import 'package:rekha/models/content.dart';
 import 'package:rekha/models/progress.dart';
@@ -63,7 +64,11 @@ void main() {
     final (state, curriculum) = await boot();
     final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
     await tester.pump();
 
     // 1. Identity is one tap on an animal. No keyboard anywhere.
@@ -140,7 +145,11 @@ void main() {
 
     final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -198,7 +207,11 @@ void main() {
     final (state, curriculum) = await boot();
     final voice = SilentVoice();
     await tester.pumpWidget(
-        RekhaApp(state: state, curriculum: curriculum, voice: voice));
+        RekhaApp(
+            state: state,
+            curriculum: curriculum,
+            voice: voice,
+            music: SilentMusic()));
     await tester.pump();
     await tester.tap(find.text('🐘'));
     await tester.pump();

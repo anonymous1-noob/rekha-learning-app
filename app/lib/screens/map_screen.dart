@@ -59,6 +59,8 @@ class _MapScreenState extends State<MapScreen> {
     final lessons = widget.curriculum.lessons;
     final ids = widget.curriculum.ids;
     final next = _nextIndex(state);
+    // Computed once per build rather than per node: it walks the chapter list.
+    final door = widget.curriculum.promotionDoor(state.level);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _autoScrollTo(next);
     });
@@ -124,9 +126,15 @@ class _MapScreenState extends State<MapScreen> {
                                   lesson: lessons[i],
                                   index: i,
                                   stars: state.starsFor(ids[i]),
-                                  unlocked: state.isUnlocked(ids, i),
+                                  unlocked: state.isUnlockedWithPromotion(
+                                    ids,
+                                    i,
+                                    doorIndex: door,
+                                  ),
+                                  affordable: !lessons[i].isExam ||
+                                      state.totalStars >= lessons[i].cost,
                                   isNext: i == next,
-                                  onTap: () => _open(lessons[i]),
+                                  onTap: () => _open(lessons[i], i),
                                 ),
                               ),
                           ],
@@ -143,12 +151,43 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Future<void> _open(Lesson lesson) async {
+  Future<void> _open(Lesson lesson, int index) async {
     HapticFeedback.selectionClick();
+    final state = AppScope.of(context);
+    final chapter = widget.curriculum.chapterOf(index);
+
+    var spent = 0;
+    if (lesson.isExam) {
+      // Ask before spending. Stars are the child's own, and a test entered by
+      // a mis-aimed tap is a test they did not choose to sit.
+      final go = await _confirmExam(lesson, state.totalStars);
+      if (!go || !mounted) return;
+      // Charge first. spendStars is the single place that checks the balance,
+      // so an unaffordable exam can never open half-paid.
+      if (!await state.spendStars(lesson.cost)) return;
+      spent = lesson.cost;
+    }
+
+    if (!mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
+      MaterialPageRoute(
+        builder: (_) => LessonScreen(
+          lesson: lesson,
+          chapterIndex: chapter,
+          spent: spent,
+        ),
+      ),
     );
     if (mounted) setState(() {});
+  }
+
+  Future<bool> _confirmExam(Lesson lesson, int balance) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => _ExamGate(lesson: lesson, balance: balance),
+    );
+    return ok ?? false;
   }
 }
 
@@ -329,6 +368,7 @@ class _LessonNode extends StatefulWidget {
     required this.index,
     required this.stars,
     required this.unlocked,
+    required this.affordable,
     required this.isNext,
     required this.onTap,
   });
@@ -337,6 +377,11 @@ class _LessonNode extends StatefulWidget {
   final int index;
   final int stars;
   final bool unlocked;
+
+  /// Exams cost stars (§8). A child who cannot pay yet sees the price rather
+  /// than a padlock — the difference between "not yet" and "go and earn six
+  /// more" matters, and only one of them is actionable.
+  final bool affordable;
   final bool isNext;
   final VoidCallback onTap;
 
@@ -359,8 +404,12 @@ class _LessonNodeState extends State<_LessonNode>
 
   @override
   Widget build(BuildContext context) {
-    final color = Hue.nodeColors[widget.index % Hue.nodeColors.length];
+    final exam = widget.lesson.isExam;
+    final color = exam
+        ? Hue.marigold
+        : Hue.nodeColors[widget.index % Hue.nodeColors.length];
     final done = widget.stars > 0;
+    final open = widget.unlocked && widget.affordable;
 
     return SizedBox(
       width: 124,
@@ -374,18 +423,20 @@ class _LessonNodeState extends State<_LessonNode>
           mainAxisSize: MainAxisSize.min,
           children: [
             GestureDetector(
-              onTap: widget.unlocked ? widget.onTap : null,
+              onTap: open ? widget.onTap : null,
               child: Container(
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(
                   color: widget.unlocked ? Colors.white : Hue.locked,
-                  shape: BoxShape.circle,
+                  // An exam is a medal on the path, not another bead.
+                  shape: exam ? BoxShape.rectangle : BoxShape.circle,
+                  borderRadius: exam ? BorderRadius.circular(26) : null,
                   border: Border.all(
                     color: widget.unlocked ? color : Hue.locked,
                     width: 6,
                   ),
-                  boxShadow: widget.unlocked
+                  boxShadow: open
                       ? [
                           BoxShadow(
                             color: color.withValues(alpha: 0.35),
@@ -403,6 +454,33 @@ class _LessonNodeState extends State<_LessonNode>
                         color: Colors.white, size: 34),
               ),
             ),
+            if (exam && widget.unlocked) ...[
+              const SizedBox(height: 4),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: widget.affordable ? Hue.marigold : Hue.locked,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded,
+                        size: 15, color: Colors.white),
+                    const SizedBox(width: 3),
+                    Text(
+                      '${widget.lesson.cost}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
             SizedBox(
               height: 22,
@@ -436,6 +514,98 @@ class _LessonNodeState extends State<_LessonNode>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The exam gate: what it costs, what you have, and a way out.
+///
+/// Not a parental gate — the child decides this one. It exists because stars
+/// are spent here and nowhere else in the app, and a resource that can be
+/// spent by accident is a resource the child will stop trusting. Both buttons
+/// are safe: "Not now" costs nothing and the barrier dismisses.
+class _ExamGate extends StatelessWidget {
+  const _ExamGate({required this.lesson, required this.balance});
+
+  final Lesson lesson;
+  final int balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final after = balance - lesson.cost;
+    return Center(
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          width: 440,
+          padding: const EdgeInsets.fromLTRB(30, 26, 30, 22),
+          decoration: BoxDecoration(
+            color: Hue.paper,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: Hue.marigold, width: 6),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🏅', style: TextStyle(fontSize: 54)),
+              const SizedBox(height: 6),
+              Text(
+                lesson.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: Hue.ink,
+                ),
+              ),
+              const SizedBox(height: 14),
+              // Said in stars rather than words, because the child deciding
+              // this cannot read the words.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.star_rounded, size: 34, color: Hue.marigold),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${lesson.cost}',
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      color: Hue.ink,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'You have $balance. After the test you will have $after.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 15, color: Hue.inkSoft),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BigButton(
+                    label: 'Not now',
+                    icon: Icons.close_rounded,
+                    color: Hue.locked,
+                    compact: true,
+                    onTap: () => Navigator.of(context).pop(false),
+                  ),
+                  const SizedBox(width: 14),
+                  BigButton(
+                    label: 'Start the test',
+                    icon: Icons.play_arrow_rounded,
+                    color: Hue.mint,
+                    onTap: () => Navigator.of(context).pop(true),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

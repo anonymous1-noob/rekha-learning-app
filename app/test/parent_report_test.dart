@@ -43,7 +43,7 @@ void main() {
     expect(r.accuracy, isNull);
     expect(r.lastPlayed, isNull);
     expect(r.streakDays, 0);
-    expect(r.chapters.length, 6, reason: 'unstarted chapters still appear');
+    expect(r.chapters.length, 12, reason: 'unstarted chapters still appear');
     expect(r.chapters.every((c) => !c.started), isTrue);
   });
 
@@ -83,10 +83,14 @@ void main() {
     final first = r.chapters.first;
     expect(first.title, 'Lines and Shapes');
     expect(first.complete, 3);
-    expect(first.total, 20);
-    expect(first.fraction, closeTo(0.15, 0.001));
+    // Twenty teaching lessons plus the chapter's exam (§8). The exam counts
+    // toward the chapter because it *is* a lesson in it — a parent reading
+    // "3 of 21" should be seeing everything their child still has left here,
+    // and the test is part of that.
+    expect(first.total, 21);
+    expect(first.fraction, closeTo(3 / 21, 0.001));
     expect(r.lessonsComplete, 3);
-    expect(r.chapters[1].started, isFalse, reason: 'letters not begun');
+    expect(r.chapters[1].started, isFalse, reason: 'colouring not begun');
   });
 
   test('strengths and weaknesses only cover skills actually met', () async {

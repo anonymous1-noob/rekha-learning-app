@@ -23,6 +23,9 @@ class TraceCanvas extends StatefulWidget {
     required this.leftHanded,
     required this.onFinished,
     this.replaySignal,
+    this.undoSignal,
+    this.onCanUndoChanged,
+    this.showDemo = true,
   });
 
   final Activity activity;
@@ -36,6 +39,21 @@ class TraceCanvas extends StatefulWidget {
   /// rather than a GlobalKey, because the canvas is intentionally rebuilt
   /// from scratch for each activity.
   final ValueListenable<int>? replaySignal;
+
+  /// Bumped by the "Rub out" button. Same signal pattern as [replaySignal].
+  final ValueListenable<int>? undoSignal;
+
+  /// Fired when there is, or is no longer, something to rub out — so the
+  /// button can be dimmed rather than sitting there doing nothing.
+  final void Function(bool canUndo)? onCanUndoChanged;
+
+  /// Whether the ghost hand demonstrates the stroke.
+  ///
+  /// True everywhere except an exam (§8). Showing a child the answer is the
+  /// right call in a lesson and a meaningless one in a test — but note what
+  /// stays switched on either way: the start marker, the undo button, and the
+  /// absence of any failure state. An exam here is measured, not harsh.
+  final bool showDemo;
 
   @override
   State<TraceCanvas> createState() => TraceCanvasState();
@@ -69,6 +87,18 @@ class TraceCanvasState extends State<TraceCanvas>
     )..repeat(reverse: true);
     _pulse.addListener(_repaint);
     widget.replaySignal?.addListener(replay);
+    widget.undoSignal?.addListener(undo);
+  }
+
+  /// Last value pushed to [TraceCanvas.onCanUndoChanged], so the callback
+  /// fires on genuine transitions rather than every pointer sample.
+  bool _reportedCanUndo = false;
+
+  void _reportCanUndo() {
+    final v = _attempt?.canUndo ?? false;
+    if (v == _reportedCanUndo) return;
+    _reportedCanUndo = v;
+    widget.onCanUndoChanged?.call(v);
   }
 
   void _repaint() {
@@ -82,6 +112,10 @@ class TraceCanvasState extends State<TraceCanvas>
       oldWidget.replaySignal?.removeListener(replay);
       widget.replaySignal?.addListener(replay);
     }
+    if (oldWidget.undoSignal != widget.undoSignal) {
+      oldWidget.undoSignal?.removeListener(undo);
+      widget.undoSignal?.addListener(undo);
+    }
     if (oldWidget.activity.id != widget.activity.id) {
       _finished = false;
       _lastSize = Size.zero; // force a rebuild of the scaled geometry
@@ -92,6 +126,7 @@ class TraceCanvasState extends State<TraceCanvas>
   void dispose() {
     _settle?.cancel();
     widget.replaySignal?.removeListener(replay);
+    widget.undoSignal?.removeListener(undo);
     _demo.dispose();
     _pulse.dispose();
     super.dispose();
@@ -113,6 +148,10 @@ class TraceCanvasState extends State<TraceCanvas>
     // The old attempt's contact means nothing to the new one.
     _activePointer = null;
     _drawing = false;
+    _reportedCanUndo = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onCanUndoChanged?.call(false);
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _playDemo();
@@ -121,7 +160,7 @@ class TraceCanvasState extends State<TraceCanvas>
 
   void _playDemo() {
     final a = _attempt;
-    if (a == null || a.finished) return;
+    if (a == null || a.finished || !widget.showDemo) return;
     final len = a.current.stroke.length;
     _demo
       ..duration = Duration(
@@ -175,6 +214,11 @@ class TraceCanvasState extends State<TraceCanvas>
     a.noteOutOfOrderStart(p);
     _drawing = true;
     a.current.addPoint(p);
+    // Touched somewhere that is not the start of this stroke. Nothing is
+    // scored against them for it (§5) — they are simply shown, again, where
+    // the stroke begins.
+    if (!a.current.started) _playDemo();
+    _reportCanUndo();
     setState(() {});
   }
 
@@ -183,6 +227,7 @@ class TraceCanvasState extends State<TraceCanvas>
     if (!_drawing || a == null || a.finished) return;
     final checkpoint = a.current.addPoint(p);
     if (checkpoint) HapticFeedback.selectionClick();
+    _reportCanUndo();
 
     if (a.current.complete) {
       HapticFeedback.mediumImpact();
@@ -226,6 +271,23 @@ class TraceCanvasState extends State<TraceCanvas>
   }
 
   void replay() => _playDemo();
+
+  /// Rub out the last stroke and let the child draw it again.
+  ///
+  /// Deliberately silent about *why* — there is no "that was wrong" anywhere
+  /// in the child surface. The ink disappears, the ghost shows the shape
+  /// again, and they go.
+  void undo() {
+    final a = _attempt;
+    if (a == null || _finished) return;
+    if (!a.undo()) return;
+    HapticFeedback.mediumImpact();
+    _drawing = false;
+    _activePointer = null;
+    _reportCanUndo();
+    _playDemo();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +401,15 @@ class _TracePainter extends CustomPainter {
   }
 
   void _paintStartMarker(Canvas canvas, StrokeAttempt sa) {
-    if (sa.cursor > 3) return;
+    // Show the dot until the stroke is genuinely under way.
+    //
+    // This used to hide at `cursor > 3` — three samples, about nine design
+    // pixels. A child who rested a fingertip on the dot and paused, or wobbled
+    // once before setting off, watched the target vanish while they were still
+    // looking for it. Worse, a stroke abandoned early kept the marker hidden
+    // for good. Now it is tied to real progress along the stroke, and to
+    // whether the child has actually started at all.
+    if (sa.started && sa.coverage > 0.12) return;
     final p = sa.stroke.start;
     final r = 16 + 6 * pulse;
 

@@ -76,6 +76,51 @@ class Curriculum {
     return m;
   }();
 
+  /// Which chapter (pack) a flat lesson index belongs to.
+  late final List<int> _chapterOf = () {
+    final out = <int>[];
+    for (var c = 0; c < packs.length; c++) {
+      for (var i = 0; i < packs[c].lessons.length; i++) {
+        out.add(c);
+      }
+    }
+    return out;
+  }();
+
+  int chapterOf(int lessonIndex) =>
+      lessonIndex < 0 || lessonIndex >= _chapterOf.length
+          ? 0
+          : _chapterOf[lessonIndex];
+
+  /// Where a chapter starts in the flat list, or -1 if there is no such
+  /// chapter — which is what the promotion rule sees at the end of the
+  /// journey, when there is nothing above to reach for.
+  int chapterFirstLessonIndex(int chapter) {
+    if (chapter < 0 || chapter >= packs.length) return -1;
+    var i = 0;
+    for (var c = 0; c < chapter; c++) {
+      i += packs[c].lessons.length;
+    }
+    return i;
+  }
+
+  /// Where the "reach one class above" door leads, or -1 if there is none.
+  ///
+  /// It is the first *teaching* lesson at or above chapter `level + 1`. Two
+  /// things make that more than `chapterFirstLessonIndex(level + 1)`: a level
+  /// test is a chapter of its own and consists entirely of exams, and an exam
+  /// costs stars. A door that opened straight onto a paid test would charge a
+  /// child for the privilege of trying content they have not been taught.
+  int promotionDoor(int level) {
+    for (var c = level + 1; c < packs.length; c++) {
+      final start = chapterFirstLessonIndex(c);
+      for (var i = 0; i < packs[c].lessons.length; i++) {
+        if (!packs[c].lessons[i].isExam) return start + i;
+      }
+    }
+    return -1;
+  }
+
   static Future<Curriculum> load(List<String> assetPaths) async {
     final packs = <ContentPack>[];
     for (final path in assetPaths) {
@@ -93,10 +138,21 @@ class Lesson {
     required this.icon,
     required this.band,
     required this.activities,
+    this.isExam = false,
+    this.cost = 0,
   });
 
   final String id;
   final String title;
+
+  /// An end-of-chapter test (§8). Nothing about the engines changes for an
+  /// exam — the difference is that it is paid for, that it is not free to
+  /// re-enter, and that it ends in a result rather than just stars.
+  final bool isExam;
+
+  /// Entry price in stars the child has already earned. Zero for ordinary
+  /// lessons, which are always free to repeat.
+  final int cost;
 
   /// Difficulty band id resolved by [TraceBand.byId]. Inherited from the pack
   /// unless the lesson names its own, so one journey can tighten tolerance as
@@ -115,6 +171,8 @@ class Lesson {
         skill: j['skill'] as String,
         icon: j['icon'] as String? ?? '✏️',
         band: j['band'] as String? ?? packBand,
+        isExam: j['exam'] as bool? ?? false,
+        cost: j['cost'] as int? ?? 0,
         activities: [
           for (final a in j['activities'] as List)
             Activity.fromJson(a as Map<String, dynamic>),
@@ -138,6 +196,7 @@ sealed class ActivityBody {
       switch (j['type'] as String? ?? 'trace') {
         'tapSelect' => TapSelectBody.fromJson(j),
         'numericEntry' => NumericEntryBody.fromJson(j),
+        'colour' => ColourBody.fromJson(j),
         _ => TraceBody.fromJson(j),
       };
 }
@@ -185,6 +244,42 @@ class NumericEntryBody extends ActivityBody {
         question: j['question'] as String,
         answer: j['answer'] as int,
       );
+}
+
+/// Fill in a picture. The one engine with no right answer.
+///
+/// Every other engine in the app has an opinion about what the child did:
+/// the scorer knows an "A" drawn upside down, the quiz knows four is not
+/// five. Colouring has none, deliberately. §2 promises no failure state, and
+/// a picture where every colour is correct is the clearest expression of that
+/// there is — which matters most for the child who has just been corrected
+/// three times in a row on stroke direction.
+class ColourBody extends ActivityBody {
+  const ColourBody({required this.regions, required this.palette});
+
+  /// Closed shapes, authored back to front. The view hit-tests them in
+  /// reverse, so a door authored after a wall sits on top of it.
+  final List<Stroke> regions;
+
+  /// ARGB, straight from the pack. Content picks the crayons, not the code —
+  /// a Diwali picture and a Christmas one want different boxes.
+  final List<int> palette;
+
+  factory ColourBody.fromJson(Map<String, dynamic> j) => ColourBody(
+        regions: [
+          for (final d in j['regions'] as List) Stroke.parse(d as String),
+        ],
+        palette: [
+          for (final c in j['palette'] as List) _argb(c as String),
+        ],
+      );
+
+  /// "#RRGGBB" → opaque ARGB. Content is hand-authored data, so a malformed
+  /// swatch degrades to a visible grey rather than throwing a pack out.
+  static int _argb(String hex) {
+    final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+    return v == null ? 0xFF9E9E9E : 0xFF000000 | v;
+  }
 }
 
 class Activity {

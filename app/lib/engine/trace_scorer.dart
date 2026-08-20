@@ -129,8 +129,16 @@ class StrokeAttempt {
 
   /// Append-only ink. A Path is mutable and cheap to extend, so the rendered
   /// stroke is built once as the child draws instead of per frame.
-  final Path _ink = Path();
+  Path _ink = Path();
   bool _inkStarted = false;
+
+  /// Whether the child has begun this stroke *at its start marker*.
+  ///
+  /// Until they do, pointer samples are ignored entirely: no ink, no cursor,
+  /// no deviation. That is what makes the orange dot mean something. It is
+  /// not a failure state (§5) — nothing is scored against the child for
+  /// touching elsewhere, the stroke simply has not started yet.
+  bool _started = false;
 
   double get tolerancePx => band.toleranceMm * pxPerMm;
   double get coverage =>
@@ -146,6 +154,15 @@ class StrokeAttempt {
   /// crossed, so the caller can fire feedback without the engine importing
   /// platform services.
   bool addPoint(Offset p) {
+    // The gate. A stroke begins where the teacher says it begins, so a
+    // contact that lands mid-letter starts nothing. Generous — a whole
+    // tolerance band and a half, because a four-year-old aims badly and the
+    // dot is a target, not a keyhole.
+    if (!_started) {
+      if ((stroke.start - p).distance > tolerancePx * startGate) return false;
+      _started = true;
+    }
+
     raw.add(p);
 
     var bestIdx = -1;
@@ -200,6 +217,33 @@ class StrokeAttempt {
   /// the heel of a hand without needing contact-area data.
   bool get engaged => _inkStarted;
 
+  /// Whether the stroke has been legitimately begun at its start marker.
+  bool get started => _started;
+
+  /// How far from the start dot a first contact may land, in tolerance bands.
+  static const double startGate = 1.6;
+
+  /// Throw this stroke away and let the child draw it again (the undo button).
+  ///
+  /// Undo is not scored. A child who asks to start over has *not* made a
+  /// mistake worth recording — §5 has no failure state, and a punishment for
+  /// pressing undo would be exactly that. Lifts and reversals accumulated on
+  /// the discarded attempt go with it.
+  void reset() {
+    cursor = 0;
+    _deviations.clear();
+    raw.clear();
+    reversals = 0;
+    lifts = 0;
+    _lastHapticCheckpoint = 0;
+    _ink = Path();
+    _inkStarted = false;
+    _started = false;
+  }
+
+  /// Has the child put anything on the page for this stroke yet?
+  bool get hasProgress => _started || raw.isNotEmpty;
+
   void lift() {
     if (!complete) lifts++;
   }
@@ -244,6 +288,28 @@ class ActivityAttempt {
   void advance() {
     if (active < attempts.length) active++;
   }
+
+  /// Rub out the last thing the child drew.
+  ///
+  /// Undo walks backwards: if the current stroke has ink on it, that stroke is
+  /// discarded; if it is untouched, we step back and discard the stroke before
+  /// it. So a child who has just finished the stem of a "b" and started the
+  /// bowl badly presses once and redraws the bowl, not the whole letter.
+  ///
+  /// Returns false when there is nothing left to undo, so the button can be
+  /// shown as unavailable rather than doing nothing when pressed.
+  bool undo() {
+    if (finished) active = attempts.length - 1;
+    if (!current.hasProgress && active > 0) active--;
+    if (!current.hasProgress) return false;
+    current.reset();
+    // An out-of-order start belongs to the drawing that was just discarded.
+    sequenceOk = attempts.every((a) => !a.hasProgress) ? true : sequenceOk;
+    return true;
+  }
+
+  /// Whether the undo button has anything to act on.
+  bool get canUndo => attempts.any((a) => a.hasProgress);
 
   /// A pointer-down far from the active stroke's start but near a *later*
   /// stroke means the child is drawing out of order (crossbar of A first).

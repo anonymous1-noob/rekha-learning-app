@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
+
+import 'music.dart';
 
 /// Everything the child hears.
 ///
@@ -49,10 +53,17 @@ abstract class Voice {
 /// radio off, the voice is identical on every device and OS version, and
 /// there is no wait before a child hears what to do.
 class BundledVoice implements Voice {
-  BundledVoice({this.locale = 'en-IN'});
+  BundledVoice({this.locale = 'en-IN', this.music});
 
   final String locale;
+
+  /// Ducked under every spoken line. The prompt is the instruction (§2), so
+  /// nothing may be allowed to sit on top of it — least of all decoration
+  /// this app added for atmosphere.
+  final Music? music;
+
   final AudioPlayer _player = AudioPlayer(playerId: 'rekha.voice');
+  StreamSubscription<void>? _completed;
 
   /// Production swallows playback failures on purpose; tests need to see
   /// them, otherwise "the app made no sound" and "the app is fine" look
@@ -67,12 +78,18 @@ class BundledVoice implements Voice {
   Future<void> speak(VoiceClip clip) async {
     try {
       await _player.stop();
+      await music?.duck();
       // AssetSource is resolved under `assets/`, which assetKey already includes.
       await _player.play(
         AssetSource(clip.assetKey(locale).substring('assets/'.length)),
       );
+      // Bring the music back when the line ends, not on a timer: clip lengths
+      // vary from "Go!" to a full sentence of stroke instructions.
+      await _completed?.cancel();
+      _completed = _player.onPlayerComplete.listen((_) => music?.unduck());
       lastError = null;
     } catch (e) {
+      await music?.unduck();
       // A missing or unplayable clip must never interrupt a lesson. Silence
       // is a bad experience; a crash mid-letter is a much worse one.
       lastError = e;
@@ -84,10 +101,14 @@ class BundledVoice implements Voice {
     try {
       await _player.stop();
     } catch (_) {/* nothing to stop */}
+    await music?.unduck();
   }
 
   @override
-  void dispose() => _player.dispose();
+  void dispose() {
+    _completed?.cancel();
+    _player.dispose();
+  }
 }
 
 /// Says nothing, remembers everything. For tests, and for any surface that

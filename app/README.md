@@ -9,16 +9,29 @@ engines (§7), Class 1 English and Maths, and the real parent dashboard. Auth,
 the backend and the rest of Nursery→Class 2 are not here. Exams, leaderboards
 and Bands B–D belong to Phases 2–4.
 
+Ordered by band, so difficulty climbs monotonically and each band's two
+chapters sit together:
+
 ```
-Lines and Shapes   20 lessons   nursery   trace          nursery_en_in.json
-Big Letters A–Z    26 lessons   lkg       trace          alphabet_en_in.json
-Numbers 0–9        10 lessons   lkg       trace          numbers_digits_en_in.json
-Counting to 100    10 lessons   ukg       trace          numbers_counting_en_in.json
-First Words         5 lessons   class1    tapSelect      words_class1_en_in.json
-First Sums         10 lessons   class1    numericEntry   maths_class1_en_in.json
+NURSERY  Lines and Shapes   20 lessons   trace          nursery_en_in.json
+         Colouring           6 lessons   colour         colouring_en_in.json
+         ── Nursery Level Test        8 questions, 18 stars
+LKG      Big Letters A–Z    26 lessons   trace          alphabet_en_in.json
+         Numbers 0–9        10 lessons   trace          numbers_digits_en_in.json
+         ── LKG Level Test            8 questions, 22 stars
+UKG      Little Letters a–z 26 lessons   trace          lowercase_en_in.json
+         Counting to 100    10 lessons   trace          numbers_counting_en_in.json
+         ── UKG Level Test            8 questions, 24 stars
+CLASS 1  First Words         5 lessons   tapSelect      words_class1_en_in.json
+         First Sums         10 lessons   numericEntry   maths_class1_en_in.json
+         ── Class 1 Level Test        8 questions, 24 stars
 ```
 
-81 lessons, 286 activities, 371 spoken clips.
+Two kinds of assessment (§8), both paid for in stars the child has already
+earned: a chapter test at the end of each chapter, and a level test at each
+band boundary that draws from both of the band's chapters at once.
+
+124 lessons, 443 activities, 571 spoken clips.
 
 The gate this build exists to test, quoting the doc:
 
@@ -185,6 +198,104 @@ assets/content/
   numbers_counting_en_in.json  10 lessons, 48 activities — every number 10–100
 assets/audio/en-IN/    286 clips — every prompt, title and UI line, spoken
 ```
+
+## What was added after Phase 1
+
+Ten changes, all of them things a child feels rather than things the
+architecture needed.
+
+**The start gate.** The orange start marker used to be advisory: a child could
+put a finger down halfway along a letter and the trace would begin from there,
+which made the marker decoration and let them "write" the bottom half of an
+"A". A stroke now begins only when the first contact lands within 1.6
+tolerance bands of its start. It is not a failure state — touching elsewhere
+scores nothing against the child, the stroke simply has not started, and the
+ghost hand replays to show them where it does.
+
+**The start marker stays put.** It used to hide at `cursor > 3` — three
+samples, about nine design pixels. A child who rested a fingertip on the dot
+and paused, or wobbled once before setting off, watched the target vanish
+while they were still looking for it, and a stroke abandoned early kept it
+hidden for good. It now hides at 12% of the way along, and only once the
+stroke has actually started.
+
+**Rub out.** An undo button on every tracing activity. It discards the stroke
+in progress, or steps back to the previous stroke if the current one is
+untouched, so a bad bowl on a "b" costs the bowl and not the stem. Crucially
+it is not scored: the lifts and reversals on the discarded attempt go with it,
+because a child asking to start over has not made a mistake worth recording.
+
+**Colouring.** A fourth engine (§7), and the only one in the app with no right
+answer. Pick a crayon, tap a shape, the shape fills; tapping a filled shape
+recolours it. It completes when every region is filled *and* the child has
+paused, so it never snatches the picture away from someone still working. Any
+colour earns three stars, because judging the choice would invent the failure
+state the activity exists to not have. Twelve pictures, authored as closed
+regions back to front so a door sits on top of its wall.
+
+**Exams, paid for in stars.** A chapter test at the end of each chapter,
+drawn from that chapter's own activities, and a **level test** at each band
+boundary drawing from both chapters of the band. The level test is the only
+assessment that asks about more than one chapter, which is the point of it:
+the Nursery level test asks about the shapes chapter days or weeks after it
+ended, and retention over that gap is not something a chapter test can see.
+
+Entry costs stars the child has earned — a decision rather than another node
+to walk past, and nothing real, so there is no purchase and nothing for Kids
+Category review to object to. A child confirms the price before paying. Exams
+are the one place a result is stated, the one place the ghost hand does not
+demonstrate, and still the one place the language is "Good try", never
+"failed". `content_test.dart` asserts no test is priced above what its own
+content can earn.
+
+**Colouring has no test**, and that is deliberate rather than an omission.
+Every picture is worth full marks by design, so a colouring question does not
+ask a child anything — it hands them three stars. Half a paper of free marks
+is not a paper. Both generators exclude unmarkable activities, and a test
+asserts none ever reaches an exam.
+
+**A score, feedback and a summary.** An exam ends on its own screen rather
+than the reward sheet: a score dial with the pass mark notched onto it, what
+went well, what to practise, and the whole paper question by question. The
+feedback is *derived*, not generated — every line traces back to one of the
+scorer's five terms, so "some strokes went the wrong way (4 times)" means the
+scorer counted four direction regressions, and if it counted none the line
+does not appear. This is the same argument §9 makes for BKT over an LLM: a
+parent who asks why their child was told to practise stroke direction gets an
+answer that can be checked against the attempt log. Both lists cap at three,
+and a child who passed is never handed a list of only faults.
+
+**Reaching a class above.** The first lesson of the next chapter is always
+open, so a child ready to move up does not have to finish every last lesson to
+prove it. Three failed attempts up there in a row and the door closes until
+they pass something at their own level. Falling back is silent — nothing
+announces it, the node simply stops being open. A pass is two stars, because
+§10 grants one star for finishing and one star is therefore not evidence.
+
+**The star rail.** A running total down the side of the lesson screen. Stars
+stopped being decoration the moment exams started costing them, so the child
+needs to see the number while they are earning it, not only on the reward
+sheet after the lesson has ended.
+
+**A summary at the end.** The reward sheet now carries a tile per activity in
+the order they were done, plus the star balance and what an exam cost. A
+single rounded-mean star count hides the shape of a sitting: three, two, three
+and one, three, three average the same and mean very different things to a
+parent reading over a shoulder.
+
+**Music.** A 32-second background loop and a completion jingle, both
+synthesised by `tool/gen_music.py` for the same reasons the voice is
+pre-rendered. The theme ducks to a murmur under every spoken prompt and comes
+back when the line ends — not on a timer, on the player's completion event,
+because clips run from "Go!" to a full sentence of stroke instructions. It
+stops when the app leaves the foreground, and a parent can switch it off.
+
+**More content.** Lowercase a–z, which is not just the capitals again: half
+the alphabet climbs above the x-height and six letters hang below the
+baseline, so the pack is authored against a four-line em box rather than the
+cap-to-baseline box the capitals use. It sits at UKG rather than LKG — a
+lowercase letter is a smaller target with more curve in it. With colouring and
+the exams, the app roughly doubled: 81 lessons to 121.
 
 ## The alphabet chapter
 

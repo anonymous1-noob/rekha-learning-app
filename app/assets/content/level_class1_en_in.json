@@ -1,0 +1,100 @@
+{
+ "id": "level.class1.en-IN",
+ "title": "Class 1 Level Test",
+ "version": 1,
+ "locale": "en-IN",
+ "band": "class1",
+ "lessons": [
+  {
+   "id": "xlclass1",
+   "title": "Class 1 Level Test",
+   "skill": "level.class1",
+   "icon": "🎓",
+   "exam": true,
+   "cost": 24,
+   "activities": [
+    {
+     "id": "xlclass101",
+     "type": "tapSelect",
+     "prompt": "Which one is right? Starts With A to D.",
+     "stem": "🥁",
+     "choices": [
+      "A",
+      "B",
+      "D"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xlclass102",
+     "type": "tapSelect",
+     "prompt": "Which one is right? Starts With E to H.",
+     "stem": "👒",
+     "choices": [
+      "A",
+      "B",
+      "H"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xlclass103",
+     "type": "tapSelect",
+     "prompt": "Which one is right? Starts With O to S.",
+     "stem": "☀️",
+     "choices": [
+      "A",
+      "B",
+      "S"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xlclass104",
+     "type": "tapSelect",
+     "prompt": "Which one is right? Starts With T to Z.",
+     "stem": "🦓",
+     "choices": [
+      "A",
+      "B",
+      "Z"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xlclass105",
+     "type": "tapSelect",
+     "prompt": "Which one is right? Count to Five.",
+     "stem": "🍎🍎🍎",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "xlclass106",
+     "type": "numericEntry",
+     "prompt": "Try this one. 9 + 1",
+     "question": "9 + 1",
+     "answer": 10
+    },
+    {
+     "id": "xlclass107",
+     "type": "numericEntry",
+     "prompt": "Try this one. 10 - 1",
+     "question": "10 - 1",
+     "answer": 9
+    },
+    {
+     "id": "xlclass108",
+     "type": "numericEntry",
+     "prompt": "Try this one. 14 - 8",
+     "question": "14 - 8",
+     "answer": 6
+    }
+   ]
+  }
+ ]
+}

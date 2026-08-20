@@ -284,6 +284,76 @@
      "answer": 2
     }
    ]
+  },
+  {
+   "id": "xwordsclass1",
+   "title": "First Words Test",
+   "skill": "exam.wordsclass1",
+   "icon": "🏅",
+   "exam": true,
+   "cost": 5,
+   "activities": [
+    {
+     "id": "xwordsclass101",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Starts With A to D.",
+     "stem": "🥁",
+     "choices": [
+      "A",
+      "B",
+      "D"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xwordsclass102",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Starts With E to H.",
+     "stem": "👒",
+     "choices": [
+      "A",
+      "B",
+      "H"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xwordsclass103",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Starts With K to N.",
+     "stem": "👃",
+     "choices": [
+      "A",
+      "B",
+      "N"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xwordsclass104",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Starts With O to S.",
+     "stem": "☀️",
+     "choices": [
+      "A",
+      "B",
+      "S"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "xwordsclass105",
+     "type": "tapSelect",
+     "prompt": "Show me the right one. Starts With T to Z.",
+     "stem": "🦓",
+     "choices": [
+      "A",
+      "B",
+      "Z"
+     ],
+     "answer": 2
+    }
+   ]
   }
  ]
 }

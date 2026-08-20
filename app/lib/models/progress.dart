@@ -138,12 +138,20 @@ class AppState extends ChangeNotifier {
   static const _kLog = 'attempts.v1';
   static const _kAvatar = 'avatar.v1';
   static const _kLeftHanded = 'lefthanded.v1';
+  static const _kSpent = 'spent.v1';
+  static const _kLevel = 'level.v1';
+  static const _kStrikes = 'strikes.v1';
+  static const _kMusic = 'music.v1';
 
   Map<String, int> _lessonStars = {};
   Map<String, double> _mastery = {};
   List<AttemptEvent> _log = [];
   String? _avatar;
   bool _leftHanded = false;
+  int _spentStars = 0;
+  int _level = 0;
+  int _aheadStrikes = 0;
+  bool _musicOn = true;
 
   /// Loading must never be able to prevent the app from opening.
   ///
@@ -159,6 +167,10 @@ class AppState extends ChangeNotifier {
     s._mastery = _safely(() => _decodeDoubles(prefs.getString(_kMastery)), {});
     s._avatar = _safely(() => prefs.getString(_kAvatar), null);
     s._leftHanded = _safely(() => prefs.getBool(_kLeftHanded) ?? false, false);
+    s._spentStars = _safely(() => prefs.getInt(_kSpent) ?? 0, 0);
+    s._level = _safely(() => prefs.getInt(_kLevel) ?? 0, 0);
+    s._aheadStrikes = _safely(() => prefs.getInt(_kStrikes) ?? 0, 0);
+    s._musicOn = _safely(() => prefs.getBool(_kMusic) ?? true, true);
     s._log = _safely(() {
       final raw = prefs.getString(_kLog);
       if (raw == null) return <AttemptEvent>[];
@@ -182,7 +194,86 @@ class AppState extends ChangeNotifier {
   String? get avatar => _avatar;
   bool get leftHanded => _leftHanded;
   List<AttemptEvent> get log => List.unmodifiable(_log);
-  int get totalStars => _lessonStars.values.fold(0, (a, b) => a + b);
+  /// Every star the child has ever been awarded. Never goes down — this is
+  /// the achievement, and taking it away would be a punishment.
+  int get earnedStars => _lessonStars.values.fold(0, (a, b) => a + b);
+
+  /// Stars spent on exam entries.
+  int get spentStars => _spentStars;
+
+  /// What the child has left to spend. This is the number on the star rail:
+  /// a wallet, not a trophy count, because it is what decides whether they
+  /// can sit an exam.
+  int get totalStars => earnedStars - _spentStars;
+
+  /// Pay for something. Returns false — and takes nothing — if the child
+  /// cannot afford it, so the caller never has to check twice.
+  Future<bool> spendStars(int cost) async {
+    if (cost <= 0) return true;
+    if (totalStars < cost) return false;
+    _spentStars += cost;
+    await _prefs.setInt(_kSpent, _spentStars);
+    notifyListeners();
+    return true;
+  }
+
+  bool get musicOn => _musicOn;
+
+  Future<void> setMusicOn(bool v) async {
+    _musicOn = v;
+    await _prefs.setBool(_kMusic, v);
+    notifyListeners();
+  }
+
+  // ── promotion and fallback (§8) ──────────────────────────────────────
+  //
+  // A child who is ready for the next class should not have to finish every
+  // last lesson of this one to prove it, so the first lesson of the chapter
+  // above is always within reach. What stops that from becoming a child stuck
+  // in content they cannot do is the strike count: three failed attempts up
+  // there in a row and the door closes again until they pass something at
+  // their own level. Falling back is quiet — nothing announces it, the node
+  // simply stops being open.
+
+  /// Which chapter the child is working at. Chapters are the classes here.
+  int get level => _level;
+
+  /// Consecutive failed attempts at above-level content.
+  int get aheadStrikes => _aheadStrikes;
+
+  /// How many failures in a row close the door.
+  static const int strikesBeforeFallback = 3;
+
+  /// Whether the child may currently reach into the chapter above.
+  bool get canTryAhead => _aheadStrikes < strikesBeforeFallback;
+
+  /// A lesson counts as passed at two stars. One star means "finished it" —
+  /// which §10 always grants — so one star is not evidence of readiness.
+  static bool passedAt(int stars) => stars >= 2;
+
+  /// Record how a finished lesson bears on promotion.
+  Future<void> noteLevelResult({
+    required int chapterIndex,
+    required int stars,
+  }) async {
+    final passed = passedAt(stars);
+    if (chapterIndex > _level) {
+      if (passed) {
+        // Proved it. Move up, and forgive whatever came before.
+        _level = chapterIndex;
+        _aheadStrikes = 0;
+      } else {
+        _aheadStrikes++;
+      }
+    } else if (passed) {
+      // Solid at their own level again — the door above reopens.
+      _aheadStrikes = 0;
+    }
+    await _prefs.setInt(_kLevel, _level);
+    await _prefs.setInt(_kStrikes, _aheadStrikes);
+    notifyListeners();
+  }
+
   int starsFor(String lessonId) => _lessonStars[lessonId] ?? 0;
   bool isComplete(String lessonId) => starsFor(lessonId) > 0;
   double masteryFor(String skill) => _mastery[skill] ?? 0.15;
@@ -192,6 +283,22 @@ class AppState extends ChangeNotifier {
   bool isUnlocked(List<String> orderedIds, int index) {
     if (index == 0) return true;
     return isComplete(orderedIds[index - 1]);
+  }
+
+  /// Sequential unlocking, plus the one door up into the class above.
+  ///
+  /// [doorIndex] is where that door leads — `Curriculum.promotionDoor`, which
+  /// is the only thing that knows how chapters and exams are laid out. Pass
+  /// -1 when there is nothing above, which is what the end of the journey
+  /// looks like.
+  bool isUnlockedWithPromotion(
+    List<String> orderedIds,
+    int index, {
+    required int doorIndex,
+  }) {
+    if (isUnlocked(orderedIds, index)) return true;
+    if (!canTryAhead) return false;
+    return doorIndex >= 0 && index == doorIndex;
   }
 
   Future<void> setAvatar(String a) async {
@@ -259,9 +366,15 @@ class AppState extends ChangeNotifier {
     _lessonStars = {};
     _mastery = {};
     _log = [];
+    _spentStars = 0;
+    _level = 0;
+    _aheadStrikes = 0;
     await _prefs.remove(_kStars);
     await _prefs.remove(_kMastery);
     await _prefs.remove(_kLog);
+    await _prefs.remove(_kSpent);
+    await _prefs.remove(_kLevel);
+    await _prefs.remove(_kStrikes);
     notifyListeners();
   }
 
